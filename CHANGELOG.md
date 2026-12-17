@@ -1,5 +1,10 @@
 # Mudanças
 
+## 2.0.1 (17/12/2026)
+
+- Memória: a busca por significado olhava só parte do índice e perdia cerca de 4% dos resultados certos. Agora olha tudo (migration 009).
+- `scripts/verificar.js`: não acusa mais falha falsa no hook da memória quando o banco já tem muitas memórias.
+
 ## 2.0.0 (17/12/2026)
 
 Funciona em qualquer VPS, com um comando só para instalar e atualizar.
