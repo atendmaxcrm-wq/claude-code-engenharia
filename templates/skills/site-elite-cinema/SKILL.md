@@ -30,7 +30,7 @@ ToolSearch query="select:Bash,Read,Write,Edit,Glob,Grep" max_results=6
 ToolSearch query="playwright browser screenshot" max_results=4
 ```
 
-Se for usar agentes paralelos (caso de site grande com varias secoes cinematograficas), tambem carregar `TeamCreate, TaskCreate, SendMessage` via ToolSearch.
+Se for usar agentes paralelos (caso de site grande com varias secoes cinematograficas), usar a skill `agent-teams` (Agent com `name` + SendMessage).
 
 ---
 
@@ -42,7 +42,7 @@ Se for usar agentes paralelos (caso de site grande com varias secoes cinematogra
 O usuario tem o que como "produto" pra estampar no hero?
   |
   |-- (A) Site / app / sistema JA EXISTE com UI navegavel?
-  |       (crmax-site, dashboard interno, SaaS web, app com tela)
+  |       (site do produto, dashboard interno, SaaS web, app com tela)
   |       -> Ramo A: Playwright captura screenshots ricos da UI real
   |       -> Ver reference 01-playwright-capture.md
   |       -> Output: 1-3 frames PNG 1280x720 da UI em estados-chave
@@ -115,7 +115,7 @@ Triggers explicitos:
 
 - "Hero cinematografico", "hero com video", "hero scroll-scrubbed"
 - "Quero um filminho na home", "abre como trailer"
-- "Redesign visual do crmax / makewl / [sistema existente]" - usuario nao falou "video" mas quer impacto visual e tem UI navegavel
+- "Redesign visual do [sistema existente]" - usuario nao falou "video" mas quer impacto visual e tem UI navegavel
 - "Landing pra meu produto [fisico real]" - caneta, peca, eletronico
 - "Site nivel Aura / Active Theory / Basement com video" - tom WebGL maximalist com camada audiovisual
 - "Veo 3.1", "Veo image-to-video"
@@ -466,7 +466,7 @@ Componente React que liga `currentTime` do `<video>` a posicao de scroll.
 - A cada frame de scroll, setar `video.currentTime = progress * video.duration`
 - Throttle via `requestAnimationFrame` (nao throttle por timer - RAF da fluidez frame-accurate)
 
-#### Particularidades teste-aios
+#### Particularidades do ambiente
 
 - **Inline style pra spacing/sizing** - classes Tailwind v4 + Turbopack nao refletem confiavelmente
 - **next build + next start** - next dev nao hidrata via IP externo
@@ -528,28 +528,28 @@ Se o usuario quer 3 heros pra mesma pagina (hero principal + section break + foo
 
 ## Exemplos de uso
 
-### Exemplo 1 - Hero do crmax-site (Ramo A: Playwright UI)
+### Exemplo 1 - Hero do site do produto (Ramo A: Playwright UI)
 
-**Usuario:** "Quero refazer o hero do crmax-site nivel premium. Tem que mostrar o produto em acao."
+**Usuario:** "Quero refazer o hero do site do produto nivel premium. Tem que mostrar o produto em acao."
 
 **Fluxo:**
 
 1. **Fase 0:** /site-elite Vibe (Purpose: B2B SaaS dashboard, Tone: dark technical, Differentiation: scroll que abre o dashboard frame a frame). Ramo: **A** (UI navegavel existe).
-2. **Fase 1:** Playwright navega para crmax-site, captura dashboard com dados reais em 1280x720. Output: `frame-base.png` mostrando widget hero do dashboard.
+2. **Fase 1:** Playwright navega para site do produto, captura dashboard com dados reais em 1280x720. Output: `frame-base.png` mostrando widget hero do dashboard.
 3. **Fase 2:** Imagem ja em 1280x720, paleta dark consistente. Nada a fazer.
 4. **Fase 3:** Veo Fast 720p, prompt: "50mm prime, locked tripod, subtle parallax 3% over 8 seconds on dashboard UI, motivated soft light from above, ISO 400 grain, neutral grade, subject remains static, only camera micro-drifts". Negative prompt completo. Custo: $0.80. Iterar 2x se necessario. Versao final: Standard 1080p, $3.20. Total: $4.80-$5.60.
 5. **Fase 4:** ffmpeg `-g 1 baseline +faststart`. Output: `hero-scrub.mp4` 12MB.
 6. **Fase 5:** ScrollVideoHero.tsx integrado. Scrub revela dashboard "se montando" conforme usuario rola. Poster: frame 0 do video.
 
-### Exemplo 2 - Hero site Makewl (Ramo B: foto + composicao)
+### Exemplo 2 - Hero site de uma agencia (Ramo B: foto + composicao)
 
-**Usuario:** "Hero novo pro site Makewl. Quero mostrar a Sarah (CEO) com o logo Makewl atras."
+**Usuario:** "Hero novo pro site de uma agencia. Quero mostrar a CEO com o logo da marca atras."
 
 **Fluxo:**
 
-1. **Fase 0:** Vibe (Purpose: agencia, Tone: editorial luxury). Ramo: **B** (Sarah existe, logo existe - foto fornecida).
-2. **Fase 1:** Usuario fornece 3 fotos da Sarah. Composicao: foto da Sarah em primeiro plano + logo Makewl em painel atras (composto via gpt-image-2 edit mode com mascara). Output: `veo-input.png` 1280x720.
-3. **Fase 2:** Resize confirmado, paleta Makewl (consultar /docs/makewl/cores.md). Headroom lateral garantido pro Veo mexer.
+1. **Fase 0:** Vibe (Purpose: agencia, Tone: editorial luxury). Ramo: **B** (pessoa existe, logo existe - foto fornecida).
+2. **Fase 1:** Usuario fornece 3 fotos da pessoa. Composicao: foto da pessoa em primeiro plano + logo da marca em painel atras (composto via gpt-image-2 edit mode com mascara). Output: `veo-input.png` 1280x720.
+3. **Fase 2:** Resize confirmado, paleta da marca. Headroom lateral garantido pro Veo mexer.
 4. **Fase 3:** Veo Fast, prompt: "85mm portrait lens, locked tripod, subject (woman) remains static, slow camera dolly-in 4cm over 8s, soft natural key light from window, motivated rim camera-left, neutral grade, low contrast LUT, sensor grain ISO 400, no facial morphing". Negative prompt + "face change, character drift, hand morph". Iterar 3x Fast = $2.40, Standard final = $3.20. Total: $5.60.
 5. **Fase 4:** ffmpeg `-g 1` baseline.
 6. **Fase 5:** ScrollVideoHero. Scrub revela dolly sutil - pagina abre como cena de documentario.
@@ -707,7 +707,7 @@ Cliente nao tem produto definido nem ideia de visual
 
 ---
 
-## Particularidades teste-aios
+## Particularidades do ambiente
 
 ### Stack confirmada
 
@@ -726,7 +726,7 @@ Cliente nao tem produto definido nem ideia de visual
 
 ### Portas livres pra dev
 
-3107-3199. Verificar `ss -tlnp` antes de subir servidor (ver MEMORY.md do projeto).
+Verificar uma porta livre com `ss -tlnp` antes de subir servidor.
 
 ### Onde vivem os arquivos cinema da sessao
 

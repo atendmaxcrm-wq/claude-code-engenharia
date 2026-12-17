@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:M;src:url(assets/Montserrat.ttf);font-weight:100 900}
+html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="assets/tempos.js"></script>
+<script src="lib/base.js"></script><script src="lib/gente.js"></script><script src="lib/mundo.js"></script><script src="lib/ui.js"></script><script src="lib/planos.js"></script><script src="lib/queda.js"></script><script src="lib/comuns.js"></script><script src="defs.js"></script><script src="pecas2.js"></script><script src="cenas0.js"></script><script src="cenas1.js"></script><script src="cenas2.js"></script><script src="cenas3.js"></script><script src="cenas4.js"></script>
+<script>
+SH.sort((a, b) => a.a - b.a); window.SHOTS = SH.map(s => s.a); HUD.ini = 1e9;
+const ROT = location.search.includes('r=1');
+window.render = function (t) {
+  X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over'; X.setLineDash([]); HUDON = true;
+  let i = 0; while (i + 1 < SH.length && SH[i + 1].a <= t) i++;
+  const s = SH[i], l = Math.max(0, t - s.a), d = (i + 1 < SH.length ? SH[i + 1].a : TOTAL) - s.a;
+  X.save(); const z = 1 + .03 * (1 - eo(pr(l, 0, .28))); X.translate(CX, CY); X.scale(z, z); X.translate(-CX, -CY);
+  s.fn(t, l, d); X.restore(); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over';
+  hud(t); legenda(t);
+  if (t < .45) { A(1 - t / .45); X.fillStyle = '#000'; X.fillRect(0, 0, W, H); A(1); }
+  if (t > TOTAL - .8) { A((t - (TOTAL - .8)) / .8); X.fillStyle = '#000'; X.fillRect(0, 0, W, H); A(1); }
+  if (ROT) { ret(W - 330, H - 70, 330, 70, 0, '#000'); texto('#' + i + ' ' + t.toFixed(1) + 's', W - 165, H - 34, 44, '#0f0'); }
+};
+document.fonts.load('900 80px M').then(() => document.fonts.load('800 30px M')).then(() => document.fonts.load('700 30px M')).then(() => { render(0); window.PRONTO = true; });
+</script></body></html>

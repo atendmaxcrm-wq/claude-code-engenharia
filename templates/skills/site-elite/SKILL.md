@@ -130,7 +130,7 @@ Nao aceite "moderno e clean". Forca o usuario a escolher UM:
 | 11 | **Industrial/blueprint** | rivian.com, supreme.com |
 
 **3. Constraints**
-- Marca existente? (cores fixas, fonte fixa, logo fixo - se sim, anexar /docs/makewl/ ou equivalente)
+- Marca existente? (cores fixas, fonte fixa, logo fixo - se sim, anexar a documentacao da marca)
 - Performance target? (Lighthouse 90+? Hero <2.5s LCP?)
 - A11y? (WCAG AA obrigatorio? screen reader friendly?)
 - Browser support? (Safari iOS conta? IE nunca - mas Safari sim)
@@ -204,7 +204,7 @@ Agora voce pode codar. Mas em camadas.
 5. **Componentes compostos** - Card, Section, Hero (so depois dos atomicos)
 6. **Pagina** - so depois dos compostos
 
-#### Regras teste-aios (criticas)
+#### Regras criticas
 
 - **USAR INLINE STYLE pra spacing/sizing** em Next.js 16 + Turbopack. Classes Tailwind tipo `mt-12 px-6 text-2xl` nao refletem confiavelmente. `style={{ marginTop: 48, paddingInline: 24, fontSize: 24 }}` reflete.
 - Classes genericas (`flex grid items-center gap-4`) funcionam normal.
@@ -273,7 +273,7 @@ Aqui mora a `differentiation` da Fase 0. **Esta e a UMA coisa memoravel** na mai
 #### Opcoes em ordem de preferencia
 
 1. **UnicornStudio** (preferido, ja integrado no projeto)
-   - Shader ID exemplo: `AhqzKk9mZE0EnlENMQDi` (crmax-site)
+   - Shader ID exemplo: `AhqzKk9mZE0EnlENMQDi`
    - Lightweight, configuravel sem codigo, performance otima
    - Consultar `05-webgl-backgrounds.md` para integrar
 
@@ -354,7 +354,7 @@ Consultar `07-quality-gates.md` para checklist completo. Resumo:
 - prefers-reduced-motion respeitado
 - Semantic HTML (nao `<div>` tudo)
 
-#### Validacao final teste-aios
+#### Validacao final
 
 ```bash
 # Build de producao
@@ -476,14 +476,14 @@ Estou criando wizard/diagnostico/quiz
 
 ---
 
-## Particularidades teste-aios
+## Particularidades do ambiente
 
 ### Stack confirmada
 
 - Next.js 16 + Tailwind v4 + Turbopack
 - Framer Motion + GSAP (GSAP 100% gratis desde Out/2024)
 - gpt-image-2 (lancado 21/04/2026)
-- UnicornStudio (shader ID `AhqzKk9mZE0EnlENMQDi` ja integrado no crmax-site)
+- UnicornStudio (shader ID `AhqzKk9mZE0EnlENMQDi`)
 
 ### Regras criticas (CLAUDE.md)
 
@@ -494,22 +494,11 @@ Estou criando wizard/diagnostico/quiz
 
 ### Portas livres para dev
 
-3107-3199. Verificar `ss -tlnp` antes de subir servidor. Faixa ja ocupada:
+Verificar uma porta livre com `ss -tlnp` antes de subir servidor.
 
-| Projeto | Porta |
-|---------|-------|
-| Site Makewl (dev) | 3100 |
-| Diagnostico | 3101 |
-| Quiz Arquetipos | 3102 |
-| Legacy Advisor | 3103 |
-| Disrupty Vagas | 3104 |
-| NPS Legacy | 3105 |
-| Financa Pessoal | 3106 |
-| GSAP Showcase | 3108 |
+### Marca do projeto (quando ja existe)
 
-### Identidade Makewl (quando aplicavel)
-
-Se o site e da Makewl, consultar `/docs/makewl/` (8 arquivos: marca, cores, tipografia, logo, voz, publico, design system, conteudo). Esses tokens sobrescrevem o que viria da Fase 1.
+Se o projeto tem documentacao de marca (cores, tipografia, logo, voz), consultar antes: esses tokens sobrescrevem o que viria da Fase 1.
 
 ---
 
@@ -539,16 +528,16 @@ Se o site e da Makewl, consultar `/docs/makewl/` (8 arquivos: marca, cores, tipo
 5. Fase 4: WebGL custom (OGL) com shader assinatura. Consultar `09-aura-build-arsenal.md`.
 6. Fase 5: gates + perf especial em mobile (WebGL pesa).
 
-### Exemplo 3: Redesign do site Makewl
+### Exemplo 3: Redesign do site de uma agencia
 
-**Usuario**: "Refaz o site da Makewl, ta com cara de IA."
+**Usuario**: "Refaz o site da agencia, ta com cara de IA."
 
 **Fluxo**:
-1. Fase 0: Purpose (Makewl = consultoria/agencia), Constraints (anexar `/docs/makewl/` - marca fixa). Tone: voce e o usuario decidem juntos, nao chute.
-2. Fase 1: pular destilacao de ref externa - usar `/docs/makewl/` como DS pronto. Validar 9 secoes.
-3. Fase 2: tokens vem do `/docs/makewl/cores.md` + `tipografia.md`. Logo de `logo.md`.
+1. Fase 0: Purpose (consultoria/agencia), Constraints (anexar a documentacao da marca - marca fixa). Tone: voce e o usuario decidem juntos, nao chute.
+2. Fase 1: pular destilacao de ref externa - usar a documentacao da marca como DS pronto. Validar 9 secoes.
+3. Fase 2: tokens vem do arquivo de cores + tipografia da marca. Logo de `logo.md`.
 4. Fase 3: motion alinhado a `voz.md` (tom da marca define ritmo da animacao).
-5. Fase 4: background derivado da identidade visual Makewl, nao default WebGL roxo.
+5. Fase 4: background derivado da identidade visual da marca, nao default WebGL roxo.
 6. Fase 5: gates + voz humanizada (passar copy por `/text-humanizer`).
 
 ### Exemplo 4: "Site bonito" tipo Asimov

@@ -56,3 +56,9 @@ O que já é repetível: fórmula do texto, voz com tempos, som e mix, render, e
 - Árvore branca em chão bege some no plano bem aberto: aumente a escala/escureça nesse plano.
 - Pessoa dentro de buraco em corte parece "balde em cima do chão" se a borda do terreno não estiver desenhada: faixa clara na superfície + boca do buraco mais escura.
 - Narração: escreva como se fala; nomes regionais e siglas saem com sotaque na voz George.
+
+## Episódio LONGO em 16:9 (21/11/2026)
+
+> **Desde 23/11/2026 episódio longo e série têm modo próprio: leia `../serie/LEIAME.md`** (padrão aprovado, regras de cena, conferência em movimento, capa) e parta de `../exemplos/serie-a-queda-ep02/`. O texto abaixo fica como histórico do primeiro episódio longo.
+
+Como foi feito o primeiro (9 min 37 s, 234 cenas): motor em `lib/` (floresta em camadas, personagem com poses, objetos, cenas genéricas), roteiro visual por FRASE, narração em partes retomáveis, folha de revisão com 1 quadro por cena e render pelo `toDataURL` do canvas direto no ffmpeg (12 a 14 quadros/s com 1 processo em nice 19, contra ~4 do screenshot).

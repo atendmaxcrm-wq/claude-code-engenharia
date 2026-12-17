@@ -68,7 +68,7 @@ Trocar apenas `--accent` e `--accent-light`. Todo o resto se adapta:
 
 | Marca | --accent | --accent-light |
 |-------|----------|----------------|
-| Makewl (laranja) | #E7540F | #FF7A3D |
+| Laranja | #E7540F | #FF7A3D |
 | Saude (teal) | #1A6B5A | #2D9B7C |
 | Tech (azul) | #3B82F6 | #60A5FA |
 | Luxo (dourado) | #C4A35A | #D4B96A |

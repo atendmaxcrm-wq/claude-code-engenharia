@@ -142,7 +142,7 @@ hover:border-foreground/20 hover:text-foreground
 disabled:opacity-30
 ```
 
-### Header Premium (MakewlHeader)
+### Header Premium (BrandHeader)
 
 Padrao visual para a tela inicial de formularios/diagnosticos:
 
@@ -177,7 +177,7 @@ bg-[var(--color-accent)] rotate-45 opacity-60
 ```
 
 ### Logo Asset
-- **Arquivo:** `/public/logo-makewl.png`
+- **Arquivo:** `/public/logo.png`
 - **Dimensoes originais:** 2528 x 490px
 - **Aspect ratio:** 5.16:1
 - **Tamanhos responsivos:** sm=24px, md=32px, lg=44px height (width auto)

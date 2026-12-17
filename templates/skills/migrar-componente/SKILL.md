@@ -60,13 +60,13 @@ Usar quando: migracao afeta 10+ arquivos, lib usada em multiplos dominios (compo
 ### Execucao
 
 ```
-TeamCreate: { team_name: "migration-[lib]", description: "Migrate [old] to [new]" }
+Time: migration-[lib] (Migrate [old] to [new]). Cada teammate = Agent com `name`; falam entre si por SendMessage (ver skill agent-teams)
 
 Wave 0: researcher (Explore) — mapeia todos os usos, gera relatorio
 Wave 1: migrator-core — migra componentes base e hooks (outros dependem)
 Wave 2 (apos Wave 1): migrator-pages (migra consumidores dos componentes core)
 Wave 3: validator — build + verificacao de imports orfaos + testes
-TeamDelete
+Encerrar: avisar o time por SendMessage e TaskStop em quem ainda estiver rodando
 ```
 
 ### Regras

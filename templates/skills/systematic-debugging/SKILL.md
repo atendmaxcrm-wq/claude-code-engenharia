@@ -57,7 +57,7 @@ Spawnar 3 teammates que testam hipoteses diferentes simultaneamente:
 ### Execucao
 
 ```
-TeamCreate: { team_name: "debug-[bug]", description: "Debug: [sintoma]" }
+Time: debug-[bug] (Debug: [sintoma]). Cada teammate = Agent com `name`; falam entre si por SendMessage (ver skill agent-teams)
 
 Antes de spawnar: Lead formula 3 hipoteses baseado em evidencias iniciais.
 
@@ -76,7 +76,7 @@ Consolidacao: Lead analisa resultados:
 - Todas refutadas → formular novas hipoteses
 - Evidencias contraditórias → investigacao mais profunda
 
-TeamDelete
+Encerrar: avisar o time por SendMessage e TaskStop em quem ainda estiver rodando
 ```
 
 ### Padrao "Multi-Layer Investigation"

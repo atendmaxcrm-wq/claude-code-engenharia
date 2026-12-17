@@ -14,7 +14,7 @@
 #   CAP_MAIL_PORT   porta IMAP SSL (default 993).
 #   CAP_MAIL_USER   usuario/email da caixa que RECEBE o codigo. obrigatorio.
 #   CAP_MAIL_PASS   senha (ou app-password). obrigatorio.
-#   CAP_MAIL_FROM   substring/assunto que identifica o email do codigo (ex.: "clinicorp",
+#   CAP_MAIL_FROM   substring/assunto que identifica o email do codigo (ex.: "nome-do-sistema",
 #                   "verifica", "codigo", "acesso"). | separado. default: verifica|codigo|código|acesso|code.
 #   CAP_CODE_LEN    tamanho do codigo (default 6).
 #

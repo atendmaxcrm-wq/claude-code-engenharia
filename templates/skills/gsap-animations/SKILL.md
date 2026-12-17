@@ -76,7 +76,7 @@ comunicar hierarquia, criar fluidez. Nunca animar por animar.
 
 Antes de implementar, analisar:
 ```
-[ ] Qual projeto? (makewl-site, diagnostico, arquetipo, legacy, disrupty, financa)
+[ ] Qual projeto? (nome e pasta)
 [ ] O projeto ja tem GSAP/AnimeJS instalado?
 [ ] Quais animacoes ja existem? (Framer Motion, CSS)
 [ ] O efeito desejado e scroll-based ou interaction-based?

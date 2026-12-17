@@ -2,7 +2,7 @@
 
 ## Contexto
 
-O hook `contextual-memory.cjs` (UserPromptSubmit) faz busca automatica no pgvector
+O hook `contextual-memory.js` (UserPromptSubmit) faz busca automatica no pgvector
 a cada mensagem do usuario, mas envia o `prompt` CRU como query para o embedding.
 
 Limitacao conhecida:

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Ligar neste clone: git config core.hooksPath .githooks
+exec node "$(git rev-parse --show-toplevel)/scripts/checar-publicacao.js"

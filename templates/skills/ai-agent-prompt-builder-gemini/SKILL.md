@@ -393,3 +393,7 @@ O Gemini 3 valida thought signatures de forma mais estrita e retorna um `id` ún
 ## Assets
 
 - `assets/kb-template.md` — Template inicial para novas bases de conhecimento (agnóstico de modelo; idêntico ao da skill GPT). O template de prompt não é um asset separado porque a estrutura recomendada já está inline neste `SKILL.md`.
+
+## Briefing do cliente
+
+Agente novo começa pelo briefing: `.claude/skills/ai-agent-prompt-builder/assets/briefing-cliente.md` (9 blocos para o cliente preencher ou responder por áudio; dele saem o prompt e a KB).

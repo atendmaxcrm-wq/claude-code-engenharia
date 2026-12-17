@@ -8,7 +8,7 @@
 //
 // Uso: CAP_LOGIN_URL='https://.../login' node login-probe.mjs
 import fs from 'node:fs';
-const PW = process.env.CAP_PW || '/root/my-zap/node_modules/playwright-core/index.js';
+const PW = process.env.CAP_PW || 'playwright-core';
 const _pw = await import(PW);
 const chromium = _pw.chromium ?? _pw.default?.chromium ?? _pw.default;
 const LOGIN_URL = process.env.CAP_LOGIN_URL || '';

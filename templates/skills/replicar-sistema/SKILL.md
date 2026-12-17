@@ -296,7 +296,7 @@ Gotchas reais (aprendidos em producao no My Zap):
 
 - **Pequeno (1-3 telas):** implementar direto, comecando pelo shell (sidebar/topbar)
   e componentes base (tokens.ts com fieldCls/btnPrimary..., Pill, Modal).
-- **Grande (4+ telas):** Agent Teams (se disponivel: ToolSearch carrega TeamCreate etc;
+- **Grande (4+ telas):** Agent Teams (skill agent-teams: Agent com `name` + SendMessage;
   apresentar plano e aguardar GO). Onda 0 = fundacao (schema/tokens/shell) pelo lead;
   Onda 1 = telas em teammates paralelos com listas de arquivos DISJUNTAS.
 - Cada teammate recebe no prompt: o `design-extraido.md`, o caminho do MOCKUP CANONICO
@@ -334,5 +334,5 @@ Gotchas reais (aprendidos em producao no My Zap):
 
 - PT-BR com acentuacao correta; sem travessao (em-dash).
 - Caso exemplo completo: My Zap Money (print -> extracao "FLUX" -> mockup
-  my-zap-money-mvp-v2.html aprovado -> @theme tokens -> 14 telas em ondas ->
+  mockup-v2.html aprovado -> @theme tokens -> 14 telas em ondas ->
   dark mode quase gratis depois, porque tudo era token).

@@ -18,7 +18,7 @@
   {
    "tipo": "titulo",
    "batidas": 8,
-   "legenda": "Novuum Lab",
+   "legenda": "Sua Marca",
    "linhas": [
     "Inteligência",
     "que trabalha",
@@ -171,8 +171,8 @@
   {
    "tipo": "assinatura",
    "batidas": 8,
-   "titulo": "*Novuum Lab.*",
-   "fonte": "novuumlab.com"
+   "titulo": "*Sua Marca.*",
+   "fonte": "suamarca.com.br"
   }
  ]
 }

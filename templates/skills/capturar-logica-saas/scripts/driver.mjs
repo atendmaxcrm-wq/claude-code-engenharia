@@ -1,6 +1,6 @@
 // Driver do browser VIVO: le comandos de um arquivo (1 por linha) e os executa no
 // servidor (run.mjs em modo comando), coletando cada resultado.
-// Uso: CAP_ROOT=/root/<slug>-blueprint node driver.mjs <arquivo-de-comandos>
+// Uso: CAP_ROOT=$HOME/<slug>-blueprint node driver.mjs <arquivo-de-comandos>
 // Linhas iniciadas por # sao comentario. Verbos: click|snap|menu|tab|goto|goback|home|
 // dismiss|sel|selnth|type|dump|quit  (ver run.mjs).
 //

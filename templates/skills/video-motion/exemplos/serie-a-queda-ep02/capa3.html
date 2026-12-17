@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:M;src:url(assets/Montserrat.ttf);font-weight:100 900}
+@font-face{font-family:AN;src:url(assets/Anton.ttf)}
+html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script>window.FR=[{t:"x",s:0,e:1,p:[["x",0,1]],b:0}];</script>
+<script src="lib/base.js"></script><script src="lib/gente.js"></script><script src="lib/mundo.js"></script><script src="lib/ui.js"></script><script src="lib/planos.js"></script><script src="lib/queda.js"></script>
+<script>
+// Capa do episódio 2 de "A Queda" (23/11, v2 pedida pelo dono: "quero uma qualidade de capa melhor").
+// Ideia: a CAIXA fala. Tampa aberta um palmo, dois olhos no escuro, e o balão sai DELA dizendo "TÔ AQUI!", enquanto o piloto tapa a própria boca.
+// Diferente da capa 1 (noite azul, piloto à esquerda, "NÃO ABRA"): fim de tarde laranja, piloto à direita, balão no lugar do título, homens e luz verde ao fundo.
+// Fundo desenhado fora da tela e aplicado com desfoque (profundidade); primeiro plano nítido, com luz quente do lado da caixa.
+// render(v): v = 0..3 escolhe a variação (0 balão azul + fundo laranja, 1 noite, 2 sem homens, 3 texto "ELA FALA").
+const INKC = '#0a1410', AZC = '#7fd0d8';
+const VAR = [{ fundo: 'tarde', homens: 1, txt: 'TÔ AQUI!' }, { fundo: 'noite', homens: 1, txt: 'TÔ AQUI!' }, { fundo: 'tarde', homens: 0, txt: 'TÔ AQUI!' }, { fundo: 'tarde', homens: 1, txt: 'ELA FALA' }];
+function letra(s, x, y, tam, cor, o = {}) { X.save(); X.font = `${tam}px AN`; X.textAlign = o.alinha || 'left'; X.textBaseline = 'alphabetic'; X.lineJoin = 'round'; X.lineWidth = o.lw || tam * .17; X.strokeStyle = INKC; X.fillStyle = INKC; X.strokeText(s, x + 10, y + 14); X.strokeText(s, x, y); X.fillStyle = cor; X.fillText(s, x, y); const w = X.measureText(s).width; X.restore(); return w; }
+function olhoAve(x, y, r) { const g = X.createRadialGradient(x, y, r * .2, x, y, r * 2.6); g.addColorStop(0, 'rgba(255,170,60,.55)'); g.addColorStop(1, 'rgba(255,170,60,0)'); X.fillStyle = g; X.fillRect(x - r * 3, y - r * 3, r * 6, r * 6);
+  circ(x, y, r * 1.18, '#f6f1e4', INKC, r * .12); const g2 = X.createRadialGradient(x - r * .2, y - r * .25, r * .1, x, y, r); g2.addColorStop(0, '#ffb23a'); g2.addColorStop(1, '#e06a10'); circ(x, y, r, g2, INKC, r * .12); circ(x + r * .08, y + r * .04, r * .46, '#050505'); circ(x - r * .22, y - r * .26, r * .17, '#fff'); }
+function caixaAberta(x, y, s, ab) {                       // caixa da série com a tampa levantada um palmo (ab 0..1), escuro por dentro e os olhos na fresta
+  em(x, y, s, .035, () => {
+    A(.4); elip(0, 12, 240, 28, '#000'); A(1);
+    const yl = -136 - 62 * ab, ang = -.27 * ab;        // canto de trás da tampa e ângulo
+    poli([[-166, -132], [166, -132], [166 + 6, yl + Math.sin(ang) * 344 + 4], [-166, yl + 4]], '#040506', INKC, 7);
+    olhoAve(-92, -178 - 14 * ab, 27); olhoAve(-4, -190 - 24 * ab, 27);
+    ret(-170, -136, 340, 138, 12, '#7d8a96', INKC, 8); for (let i = 0; i < 5; i++) linha([[-130 + i * 65, -112], [-130 + i * 65, -14]], '#65717c', 8);
+    ret(-188, -142, 36, 148, 8, '#58626b', INKC, 7); ret(152, -142, 36, 148, 8, '#58626b', INKC, 7);
+    [-170, 170].forEach(bx => [-124, -84, -44, -8].forEach(by => circ(bx, by, 5.5, '#aeb9c2', INKC, 2.5)));
+    X.save(); X.beginPath(); X.roundRect(-188, -142, 376, 150, 12); X.clip(); X.globalCompositeOperation = 'multiply'; const g = X.createLinearGradient(0, -142, 0, 8); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#a9b4c0'); X.fillStyle = g; X.fillRect(-190, -146, 380, 160); X.restore();
+    X.save(); X.translate(-172, yl); X.rotate(ang);   // tampa
+    ret(0, -60, 348, 60, 12, '#9aa7b2', INKC, 8); A(.5); ret(22, -50, 170, 9, 4, '#fff'); ret(204, -50, 40, 9, 4, '#fff'); A(1);
+    X.strokeStyle = INKC; X.lineWidth = 12; X.beginPath(); X.arc(174, -62, 44, Math.PI, 0); X.stroke(); X.strokeStyle = '#3a4248'; X.lineWidth = 5; X.stroke();
+    ret(-14, -66, 34, 72, 8, '#58626b', INKC, 7); ret(328, -66, 34, 72, 8, '#58626b', INKC, 7); X.restore();
+    // cadeado arrebentado, pendurado aberto
+    em(-84, -96, .7, .5, () => { X.strokeStyle = INKC; X.lineWidth = 17; X.beginPath(); X.arc(16, -30, 22, Math.PI * .9, Math.PI * 1.9); X.stroke(); X.strokeStyle = '#c3cace'; X.lineWidth = 9; X.stroke(); ret(-32, -22, 64, 56, 10, '#e0b030', INKC, 6); circ(0, 2, 8, INKC); ret(-3, 2, 6, 16, 2, INKC); });
+  });
+}
+function balaoGrito(x, y, w, hh, rot, cauda, cor, bx = 0) {   // balão de grito com pontas; a cauda sai de bx e aponta para a fresta da caixa
+  X.save(); X.translate(x, y); X.rotate(rot); const pts = []; for (let i = 0; i < 52; i++) { const a = i / 52 * TAU, r = i % 2 ? 1.09 : .95; pts.push([Math.cos(a) * w / 2 * r, Math.sin(a) * hh / 2 * r]); }
+  const base = [[bx - 70, hh * .34], cauda, [bx + 70, hh * .38]];
+  X.translate(12, 16); poli(base, INKC, INKC, 18); poli(pts, INKC, INKC, 18); X.translate(-12, -16);
+  poli(base, '#0d1016', cor, 14); poli(pts, '#0d1016', cor, 14); linha([[bx - 62, hh * .35], [bx + 62, hh * .39]], '#0d1016', 24); X.restore();
+}
+window.render = function (t) {
+  const v = VAR[Math.floor(t) % VAR.length], noite = v.fundo === 'noite';
+  X.setTransform(1, 0, 0, 1, 0, 0); A(1);
+  // ---------- fundo (fora da tela, depois desfocado) ----------
+  const X0 = X; X = BUF2.getContext('2d'); X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.clearRect(0, 0, W, H);
+  cam(960, 1.15, 880); floresta(1.3, { seed: 9, hr: noite ? 22.5 : 17.35, raios: 1.5 }); frente(1.3, { seed: 9, baixo: 0 }); tinta(noite ? 22.5 : 17.35, noite ? .8 : .85);
+  if (v.homens) mundo(1, () => { [[1010, 1], [1150, 0]].forEach(([hx, i]) => { const ps = i ? { oF: 1.45, cF: .05, cara: 'bravo' } : { cara: 'bravo', prop: pGaiola }; palito(1.3, hx, G - 6, ps, -1, { esc: 1.0, cores: CAPANGA, sombra: null, semente: i + .3 }); }); const m = pontoPalito('mao', 1010, G - 6, { oF: 1.45, cF: .05 }, -1, { esc: 1.0 }); A(.6); circ(m[0], m[1] - 6, 44, '#4dff7a'); A(1); circ(m[0], m[1] - 6, 16, '#aaffc0'); });
+  X = X0; X.save(); X.filter = 'blur(5px)'; X.drawImage(BUF2, -12, -8, W + 24, H + 16); X.restore();
+  // luz: escurece as bordas e esquenta o lado da caixa
+  let g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, noite ? 'rgba(4,10,24,.45)' : 'rgba(40,12,4,.25)'); g.addColorStop(.6, 'rgba(0,0,0,.05)'); g.addColorStop(1, 'rgba(0,6,8,.72)'); X.fillStyle = g; X.fillRect(0, 0, W, H);
+  X.save(); X.globalCompositeOperation = 'lighter'; g = X.createRadialGradient(560, 760, 40, 560, 760, 760); g.addColorStop(0, 'rgba(255,170,70,.5)'); g.addColorStop(.5, 'rgba(255,150,60,.16)'); g.addColorStop(1, 'rgba(255,150,60,0)'); X.fillStyle = g; X.fillRect(0, 0, W, H); X.restore();
+  // chão em primeiro plano
+  g = X.createLinearGradient(0, 930, 0, H); g.addColorStop(0, 'rgba(18,12,8,0)'); g.addColorStop(1, 'rgba(18,12,8,.9)'); X.fillStyle = g; X.fillRect(0, 900, W, 180);
+  // ---------- piloto em close, à direita, tapando a própria boca ----------
+  const op = { esc: 7.0, sombra: null, semente: 2 }, base = { cara: 'medo', olho: [2.6, 2.2], inc: .1, oT: .7, cT: 1.3, cab: .05 };
+  const HX = 1440, HY = 590, p0 = pontoPalito('cabeca', 0, 0, base, -1, op), px = HX - p0[0], py = HY - p0[1], R = 37 * op.esc, boca = pontoPalito('boca', px, py, base, -1, op);
+  let melhor = [9e9, 1.5, 1.5]; for (let a = .6; a < 2.8; a += .04) for (let b = .2; b < 2.8; b += .04) { const m = pontoPalito('mao', px, py, Object.assign({}, base, { oF: a, cF: b }), -1, op), dd = Math.hypot(m[0] - (boca[0] + 6), m[1] - (boca[1] + 10)); if (dd < melhor[0]) melhor = [dd, a, b]; }
+  const ps = Object.assign({}, base, { oF: melhor[1], cF: melhor[2], boca: 'reta' });
+  palito(1.3, px, py, ps, -1, op);
+  X.save(); X.beginPath(); X.arc(HX, HY, R - 20, 0, TAU); X.clip(); X.globalCompositeOperation = 'multiply';       // volume na cabeça: sombra fria do lado de fora, luz quente do lado da caixa
+  g = X.createRadialGradient(HX - R * .5, HY - R * .2, R * .7, HX - R * .5, HY - R * .2, R * 1.9); g.addColorStop(0, '#ffffff'); g.addColorStop(1, noite ? 'rgb(120,150,190)' : 'rgb(190,170,170)'); X.fillStyle = g; X.fillRect(HX - R, HY - R, R * 2, R * 2);
+  g = X.createRadialGradient(HX - R * 1.15, HY + R * .5, 0, HX - R * 1.15, HY + R * .5, R * .95); g.addColorStop(0, 'rgb(255,196,110)'); g.addColorStop(1, '#ffffff'); X.fillStyle = g; X.fillRect(HX - R, HY - R, R * 2, R * 2); X.restore();
+  gota(HX + R * .52, HY + R * .02, 1.25, '#59b8f5'); gota(HX + R * .74, HY + R * .46, .72, '#59b8f5');
+  [[.95, 1], [.62, 1.15], [.3, 1]].forEach(([a, k]) => { const c = Math.cos(-a - .7), s = Math.sin(-a - .7), r0 = R + 54, r1 = R + 54 + 92 * k; linha([[HX + c * r0, HY + s * r0], [HX + c * r1, HY + s * r1]], INKC, 40); linha([[HX + c * r0, HY + s * r0], [HX + c * r1, HY + s * r1]], C.amarelo, 22); });
+  // ---------- a caixa aberta, à esquerda ----------
+  caixaAberta(590, 1040, 2.12, 1);
+  [0, 1, 2].forEach(i => { X.save(); X.lineCap = 'round'; X.strokeStyle = INKC; X.lineWidth = 26; X.beginPath(); X.arc(1010, 800, 60 + i * 46, -.55, .55); X.stroke(); X.strokeStyle = AZC; X.lineWidth = 13; X.stroke(); X.restore(); });
+  // ---------- o balão que sai da caixa ----------
+  if (v.txt === 'TÔ AQUI!') { balaoGrito(620, 244, 980, 400, -.04, [300, 340], AZC, 210); X.save(); X.translate(620, 244); X.rotate(-.04); letra('TÔ AQUI!', 0, 122, 258, '#ffffff', { alinha: 'center', lw: 28 }); X.restore(); }
+  else { X.save(); X.translate(60, 0); X.rotate(-.02); const wA = (X.font = '300px AN', X.measureText('ELA ').width); letra('ELA', 0, 350, 300, '#fff'); letra('FALA', wA, 350, 300, C.amarelo); X.restore(); }
+  // selo
+  X.save(); X.translate(1586, 40); X.rotate(.03); X.font = '900 62px M'; const ws = X.measureText('PARTE 2').width + 64; ret(0, 0, ws, 94, 14, C.verm, INKC, 9); texto('PARTE 2', ws / 2, 50, 62, '#fff'); X.restore();
+  vinheta(noite ? .45 : .32);
+};
+Promise.all([document.fonts.load('900 80px M'), document.fonts.load('80px AN')]).then(() => { render(0); window.PRONTO = true; });
+</script></body></html>

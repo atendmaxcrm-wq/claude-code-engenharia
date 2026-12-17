@@ -11,7 +11,6 @@ const pwCore = firstExisting([
   process.env.PLAYWRIGHT_CORE,
   resolve(here, 'node_modules/playwright-core/index.mjs'),
   resolve(here, '../capturar-logica-saas/node_modules/playwright-core/index.mjs'),
-  '/root/CRMAX_2/.claude/skills/capturar-logica-saas/node_modules/playwright-core/index.mjs',
 ]);
 if (!pwCore) { console.error('playwright-core nao encontrado. Setar env PLAYWRIGHT_CORE=/caminho/playwright-core/index.mjs'); process.exit(3); }
 const chrome = firstExisting([process.env.CHROME, '/usr/bin/chromium-browser', '/snap/bin/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome']) || '/usr/bin/chromium-browser';

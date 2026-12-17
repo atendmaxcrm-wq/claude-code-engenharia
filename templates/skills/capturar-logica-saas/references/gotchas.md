@@ -1,14 +1,14 @@
-# Gotchas medidos (Clinicorp + Dietbox)
+# Gotchas medidos (SaaS odontologico + SaaS de nutricao)
 
 Armadilhas reais, todas medidas em campo. Agrupadas por fase.
 
 ## Autenticacao
 
-- **Sessao que morre em reload** (Clinicorp): o token vive em memoria/sessionStorage; cookie
+- **Sessao que morre em reload** (SaaS odontologico): o token vive em memoria/sessionStorage; cookie
   sozinho nao basta. Qualquer `goto`/reload pos-login volta pra `/auth` e PERDE a sessao. =>
   login + captura no MESMO processo (browser vivo); navegar SO por clique;
   `CAP_SESSION_SURVIVES_RELOAD=0`. Ao FECHAR o processo, a sessao morre.
-- **Sessao que sobrevive** (Dietbox): auth por cookie JWT (~2h) => `goto` em rotas reais
+- **Sessao que sobrevive** (SaaS de nutricao): auth por cookie JWT (~2h) => `goto` em rotas reais
   funciona, `storageState` reusavel, captura trivial. `CAP_SESSION_SURVIVES_RELOAD=1`.
 - **Como descobrir qual e**: apos logar no run.mjs, mande `goto:<home>` pelo driver e veja o
   campo `loggedIn` do `_cmd-result.json`. `true` = sobrevive; caiu no login = nao sobrevive.

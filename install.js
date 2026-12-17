@@ -1,328 +1,95 @@
 #!/usr/bin/env node
 'use strict';
-
-/**
- * Claude Code Engenharia - Installer
- *
- * Instala o sistema de engenharia profissional para Claude Code.
- * Modular: core (sem DB), standard (+ skills), full (+ pgvector + MCP).
- *
- * Usage:
- *   npx claude-code-engenharia
- *   npx claude-code-engenharia --dry-run
- *   npx claude-code-engenharia --module core
- *   npx claude-code-engenharia --quiet
- *   npx claude-code-engenharia --yes --module full     # non-interactive, use defaults
- */
-
+// CCE: instala e atualiza (mesmo comando, pode rodar de novo quantas vezes quiser).
+//   node install.js [--dir <raiz>] [--yes] [--module full|standard|core] [--dry-run] [--force]
+// full (padrao) = skills + hooks + memoria pgvector. standard = sem banco. core = sem banco e sem skills.
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
-const { preFlightChecks, checkRootSandbox } = require('./lib/validators');
-const { runWizard } = require('./lib/wizard');
-const { renderTemplates } = require('./lib/templates');
-const { handleBrownfield } = require('./lib/brownfield');
-const { setupDatabase } = require('./lib/db-setup');
+const { execFileSync, spawnSync } = require('child_process');
+const { nodeOk, precisaSandbox } = require('./lib/validators');
+const { montarConfig } = require('./lib/wizard');
+const { planejar, executar, lerJson } = require('./lib/aplicar');
+const { garantirPgvector, migrar } = require('./lib/pgvector');
 
-const PACKAGE_ROOT = __dirname;
-const VERSION = require('./package.json').version;
-
-// Parse CLI args
-function parseArgs() {
-  const args = process.argv.slice(2);
-  const opts = {
-    dryRun: args.includes('--dry-run'),
-    quiet: args.includes('--quiet'),
-    force: args.includes('--force'),
-    yes: args.includes('--yes') || args.includes('-y'),
-    module: null,
-    targetDir: process.cwd(),
-  };
-
-  const moduleIdx = args.indexOf('--module');
-  if (moduleIdx !== -1 && args[moduleIdx + 1]) {
-    opts.module = args[moduleIdx + 1];
-  }
-
-  const dirIdx = args.indexOf('--dir');
-  if (dirIdx !== -1 && args[dirIdx + 1]) {
-    opts.targetDir = path.resolve(args[dirIdx + 1]);
-  }
-
-  return opts;
-}
+const REPO = __dirname, VERSAO = require('./package.json').version;
+const a = process.argv.slice(2), tem = (f) => a.includes(f), valor = (f) => (a.includes(f) ? a[a.indexOf(f) + 1] : null);
 
 async function main() {
-  const opts = parseArgs();
+  if (tem('--help') || tem('-h')) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(3, 6).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); return; }
+  if (!nodeOk()) throw new Error(`precisa de Node 18 ou mais novo (aqui: ${process.version})`);
+  const targetDir = path.resolve(valor('--dir') || process.cwd());
+  if (targetDir === REPO) throw new Error('voce esta dentro do clone do CCE. Passe --dir <pasta onde instalar>, ex.: --dir "$HOME"');
+  const anterior = lerJson(path.join(targetDir, '.claude', '.cce-version'));
+  const modulo = valor('--module') || (anterior && anterior.module) || 'full';
+  if (!['full', 'standard', 'core'].includes(modulo)) throw new Error(`modulo desconhecido: ${modulo}`);
+  console.log(`\nCCE ${VERSAO} | ${anterior ? `atualizando a versao ${anterior.version}` : 'instalacao nova'} | modulo ${modulo}\nraiz: ${targetDir}\n`);
 
-  console.log('');
-  console.log('  ╔══════════════════════════════════════════╗');
-  console.log(`  ║  Claude Code Engenharia v${VERSION.padEnd(16)}║`);
-  console.log('  ║  Sistema de engenharia profissional      ║');
-  console.log('  ╚══════════════════════════════════════════╝');
-  console.log('');
-
-  // Step 1: Pre-flight checks
-  console.log('[1/7] Pre-flight checks...');
-  const checks = await preFlightChecks();
-  if (!checks.ok) {
-    console.error(`\n  ERRO: ${checks.error}`);
-    console.error('  Corrija o problema acima e tente novamente.\n');
-    process.exit(1);
-  }
-  console.log(`  Node ${checks.nodeVersion} OK | jq ${checks.jqAvailable ? 'OK' : 'MISSING (optional)'}`);
-
-  // Step 2: Configuration wizard
-  console.log('\n[2/7] Configuracao...');
-  const config = await runWizard(opts);
-  console.log(`  Projeto: ${config.projectName}`);
-  console.log(`  Modulo: ${config.module}`);
-
-  // Step 3: Brownfield detection
-  console.log('\n[3/7] Detectando instalacao existente...');
-  const brownfield = await handleBrownfield(config.targetDir, opts);
-  if (brownfield.hasExisting) {
-    console.log(`  .claude/ existente detectado (${brownfield.existingFiles.length} arquivos)`);
-    console.log('  Modo: merge (preservar existentes, adicionar novos)');
-  } else {
-    console.log('  Instalacao limpa (greenfield)');
-  }
-
-  // Step 4: Dry-run output
-  if (opts.dryRun) {
-    console.log('\n[DRY RUN] Arquivos que seriam criados:\n');
-    const files = renderTemplates(config, PACKAGE_ROOT, { dryRun: true });
-    for (const f of files) {
-      const status = brownfield.existingFiles.includes(f.relativePath) ? '[SKIP]' : '[NEW] ';
-      console.log(`  ${status} ${f.relativePath}`);
-    }
-    console.log(`\n  Total: ${files.length} arquivos (${files.filter(f => !brownfield.existingFiles.includes(f.relativePath)).length} novos)`);
-    console.log('  Nenhum arquivo foi criado (--dry-run).\n');
-    process.exit(0);
-  }
-
-  // Step 5: Install files
-  console.log('\n[4/7] Instalando arquivos...');
-  const installed = renderTemplates(config, PACKAGE_ROOT, {
-    dryRun: false,
-    skipExisting: brownfield.existingFiles,
-    force: opts.force,
-  });
-  console.log(`  ${installed.created} criados | ${installed.skipped} preservados | ${installed.updated} atualizados`);
-
-  // Step 5-6: Dependencies + Database (full module only)
-  if (config.module === 'full') {
-    console.log('\n[5/7] Instalando dependencias do MCP...');
-    const { execSync } = require('child_process');
-    try {
-      execSync('npm install', {
-        cwd: path.join(config.targetDir, 'memory'),
-        stdio: opts.quiet ? 'ignore' : 'inherit',
-      });
-      execSync('npm install', {
-        cwd: path.join(config.targetDir, 'memory', 'mcp-memory'),
-        stdio: opts.quiet ? 'ignore' : 'inherit',
-      });
-      console.log('  Dependencias instaladas.');
-    } catch (err) {
-      console.error(`  AVISO: npm install falhou: ${err.message}`);
-      console.error('  Execute manualmente: cd memory && npm install && cd mcp-memory && npm install');
-    }
-
-    console.log('\n[6/7] Configurando banco de dados...');
-    const dbResult = await setupDatabase(config);
-    if (dbResult.ok) {
-      console.log(`  Database: ${dbResult.dbName} OK`);
-      console.log(`  pgvector: ${dbResult.pgvectorVersion}`);
-      console.log(`  Tables: ${dbResult.tables.join(', ')}`);
-    } else {
-      console.error(`  AVISO: Setup do banco falhou: ${dbResult.error}`);
-      console.error('  Voce pode configurar manualmente depois: cd memory && npm run setup');
-    }
-  } else {
-    console.log('\n[5/7] Banco de dados (pulado - modulo nao requer)');
-    console.log('[6/7] Dependencias MCP (pulado - modulo nao requer)');
-  }
-
-  // Write version marker (.cce-version)
-  writeVersionMarker(config, PACKAGE_ROOT);
-
-  // Step 7: Post-install validation
-  console.log('\n[7/7] Validacao pos-instalacao...');
-  const validation = validateInstallation(config);
-  for (const check of validation) {
-    const icon = check.ok ? 'OK' : 'FALHOU';
-    console.log(`  [${icon}] ${check.name}`);
-  }
-
-  // Root + bypassPermissions safety net: templates ship defaultMode=bypassPermissions,
-  // which the CLI rejects under root unless IS_SANDBOX=1 (or CLAUDE_CODE_BUBBLEWRAP).
-  // Without this fix the next `claude` launch exits with:
-  //   "--dangerously-skip-permissions cannot be used with root/sudo privileges..."
-  await maybeFixRootSandbox(opts);
-
-  // Summary
-  console.log('\n  ════════════════════════════════════════');
-  console.log('  Instalacao concluida!');
-  console.log('  ════════════════════════════════════════');
-  console.log('');
-  console.log('  Proximos passos:');
-  console.log('  1. Revise o CLAUDE.md gerado e personalize');
-  console.log('  2. Popule memoria/sistema/*.md com info do seu projeto');
-  if (config.module === 'full') {
-    console.log('  3. Verifique .mcp.json com suas credenciais');
-    console.log('  4. Reinicie o Claude Code para carregar hooks');
-  } else {
-    console.log('  3. Reinicie o Claude Code para carregar hooks');
-  }
-  console.log('');
-  console.log('  Ao final de cada sessao, use: /atualizar-memoria');
-  console.log('');
-}
-
-async function maybeFixRootSandbox(opts) {
-  const status = checkRootSandbox();
-  if (!status.needsFix) return;
-
-  const fs = require('fs');
-  const os = require('os');
-  const bashrc = path.join(os.homedir(), '.bashrc');
-  const marker = '# Added by claude-code-engenharia: allow Claude Code as root with defaultMode=bypassPermissions';
-  const line = 'export IS_SANDBOX=1';
-
-  let existingContent = '';
-  try {
-    existingContent = fs.readFileSync(bashrc, 'utf8');
-  } catch (_) {
-    // No .bashrc yet — we'll create it if user opts in.
-  }
-
-  if (existingContent.includes('IS_SANDBOX=1') || existingContent.includes('CLAUDE_CODE_BUBBLEWRAP=')) {
-    console.log('\n  Root sandbox: ~/.bashrc ja exporta IS_SANDBOX/CLAUDE_CODE_BUBBLEWRAP. Nada a fazer.');
-    return;
-  }
-
-  console.log('\n  ATENCAO: rodando como root e IS_SANDBOX nao esta exportado.');
-  console.log('  Os settings deste install usam permissions.defaultMode = "bypassPermissions",');
-  console.log('  o que faz a CLI do Claude Code recusar o launch como root.');
-  console.log('  Sintoma no proximo `claude`:');
-  console.log('    --dangerously-skip-permissions cannot be used with root/sudo privileges');
-
-  let accept = opts.yes;
-  if (!accept) {
-    accept = await promptYesNo('  Adicionar `export IS_SANDBOX=1` ao ~/.bashrc?', true);
-  }
-
-  if (!accept) {
-    console.log('\n  Pulado. Para aplicar manualmente:');
-    console.log(`    echo '${marker}' >> ~/.bashrc`);
-    console.log(`    echo '${line}' >> ~/.bashrc`);
-    console.log('    source ~/.bashrc');
-    console.log('  Ou rode com CLAUDE_CODE_BUBBLEWRAP=1 dentro de bubblewrap.');
-    return;
-  }
-
-  const prefix = existingContent.length > 0 && !existingContent.endsWith('\n') ? '\n' : '';
-  const block = `${prefix}\n${marker}\n${line}\n`;
-  try {
-    fs.appendFileSync(bashrc, block);
-    console.log(`  ~/.bashrc atualizado. Aplique agora com: source ~/.bashrc`);
-    console.log('  (Se voce usa zsh/fish, replique a linha no rc do seu shell.)');
-  } catch (err) {
-    console.error(`  AVISO: falhou ao editar ~/.bashrc: ${err.message}`);
-    console.error(`  Adicione manualmente:\n    ${line}`);
-  }
-}
-
-function promptYesNo(question, defaultYes) {
-  return new Promise((resolve) => {
-    const readline = require('readline');
-    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-    const hint = defaultYes ? '[Y/n]' : '[y/N]';
-    rl.question(`${question} ${hint} `, (answer) => {
-      rl.close();
-      const norm = (answer || '').trim().toLowerCase();
-      if (!norm) return resolve(defaultYes);
-      resolve(norm === 'y' || norm === 'yes' || norm === 's' || norm === 'sim');
-    });
-  });
-}
-
-function writeVersionMarker(config, packageRoot) {
-  const fs = require('fs');
-  const { execSync } = require('child_process');
-
-  let commit = null;
-  try {
-    commit = execSync('git rev-parse HEAD', {
-      cwd: packageRoot,
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).toString().trim();
-  } catch (_) {
-    // Not a git checkout (e.g. installed via npm tarball) — skip commit field.
-  }
-
-  const marker = {
-    version: VERSION,
-    commit,
-    module: config.module,
-    installedAt: new Date().toISOString(),
-    repo: 'https://github.com/atendmaxcrm-wq/claude-code-engenharia',
+  const config = await montarConfig({ targetDir, module: modulo, yes: tem('--yes') || tem('-y') || Boolean(anterior) });
+  const force = tem('--force');
+  const seco = tem('--dry-run');
+  let plano = planejar(config, REPO, { force });
+  const resumo = (p) => {
+    console.log(`  criar ${p.criar.length} | trocar ${p.trocar.length} | apagar ${p.apagar.length} | ja iguais ${p.iguais} | mantidos porque voce editou ${p.manter.length}`);
+    if (p.manter.length) console.log('  mantidos (use --force para trocar, com backup):\n' + p.manter.map((x) => '    ' + x).join('\n'));
   };
-
-  const dest = path.join(config.targetDir, '.claude', '.cce-version');
-  fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.writeFileSync(dest, JSON.stringify(marker, null, 2) + '\n');
-}
-
-function validateInstallation(config) {
-  const fs = require('fs');
-  const checks = [];
-  const target = config.targetDir;
-
-  // Version marker
-  checks.push({
-    name: '.cce-version registrado',
-    ok: fs.existsSync(path.join(target, '.claude', '.cce-version')),
-  });
-
-  // Check hooks
-  checks.push({
-    name: 'block-destructive.sh existe',
-    ok: fs.existsSync(path.join(target, '.claude', 'hooks', 'block-destructive.sh')),
-  });
-
-  // Check settings
-  checks.push({
-    name: 'settings.json configurado',
-    ok: fs.existsSync(path.join(target, '.claude', 'settings.json')),
-  });
-
-  // Check memoria
-  checks.push({
-    name: 'memoria/ criada',
-    ok: fs.existsSync(path.join(target, 'memoria', 'insights.md')),
-  });
-
-  // Check rules
-  checks.push({
-    name: 'rules/ configuradas',
-    ok: fs.existsSync(path.join(target, '.claude', 'rules', 'workflow-engineering.md')),
-  });
-
-  if (config.module === 'full') {
-    checks.push({
-      name: '.mcp.json configurado',
-      ok: fs.existsSync(path.join(target, '.mcp.json')),
-    });
-    checks.push({
-      name: 'memory/ instalado',
-      ok: fs.existsSync(path.join(target, 'memory', 'db.js')),
-    });
+  if (seco) {
+    for (const i of plano.criar) console.log('  [novo]   ' + i.rel);
+    for (const i of plano.trocar) console.log('  [troca]  ' + i.rel);
+    for (const r of plano.apagar) console.log('  [apaga]  ' + r);
+    resumo(plano); console.log('\nPrevia: nada foi alterado.'); return;
   }
+  fs.mkdirSync(targetDir, { recursive: true });
 
-  return checks;
+  if (modulo === 'full') {
+    // O .mcp.json so e escrito depois que o banco existe: assim nunca fica com credencial vazia.
+    console.log('[1/4] Arquivos');
+    const mcp = plano.criar.find((i) => i.rel === '.mcp.json');
+    plano.criar = plano.criar.filter((i) => i !== mcp);
+    const bk = executar(config, plano); resumo(plano); if (bk) console.log(`  backup: ${bk}`);
+    console.log('[2/4] Dependencias da memoria');
+    const npm = (dir) => execFileSync('npm', ['ci', '--no-audit', '--no-fund', '--loglevel=error'], { env: { ...process.env, npm_config_update_notifier: 'false' }, cwd: path.join(targetDir, dir), stdio: ['ignore', 'ignore', 'inherit'] });
+    npm('memory'); npm('memory/mcp-memory'); console.log('  ok');
+    console.log('[3/4] Banco pgvector');
+    const banco = await garantirPgvector(config); Object.assign(config, banco); await migrar(targetDir, banco);
+    console.log(`  ok: ${banco.origem}, banco ${banco.dbName} em ${banco.dbHost}:${banco.dbPort}`);
+    gravarMcp(targetDir, config);
+  } else {
+    console.log('[1/2] Arquivos');
+    const bk = executar(config, plano); resumo(plano); if (bk) console.log(`  backup: ${bk}`);
+  }
+  let commit = null; try { commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* sem git */ }
+  const agora = new Date().toISOString();
+  fs.writeFileSync(path.join(targetDir, '.claude', '.cce-version'), JSON.stringify({ version: VERSAO, commit, module: modulo, installedAt: (anterior && anterior.installedAt) || agora, updatedAt: agora }, null, 2) + '\n');
+  ajustarSandbox();
+
+  console.log(modulo === 'full' ? '[4/4] Verificacao' : '[2/2] Verificacao');
+  const v = spawnSync(process.execPath, [path.join(REPO, 'scripts', 'verificar.js'), '--dir', targetDir], { stdio: 'inherit' });
+  if (v.status !== 0) throw new Error('a instalacao terminou mas a verificacao achou falha (acima).');
+  console.log('\nPronto. Feche e abra o Claude Code em ' + targetDir + ' para carregar.');
+  if (!anterior) console.log('Depois: complete o CLAUDE.md e memoria/sistema/*.md. No fim de cada sessao use /atualizar-memoria.');
+  console.log('Skills de terceiros (opcional): bash ' + path.join(REPO, 'terceiros', 'instalar.sh') + ' ' + path.join(targetDir, '.claude', 'skills') + '\n');
 }
 
-main().catch((err) => {
-  console.error(`\nErro fatal: ${err.message}`);
-  process.exit(1);
-});
+// Cria ou completa o .mcp.json preservando os outros servidores MCP e o que ja estiver preenchido.
+function gravarMcp(raiz, c) {
+  const p = path.join(raiz, '.mcp.json');
+  let j = {}; if (fs.existsSync(p)) { try { j = JSON.parse(fs.readFileSync(p, 'utf8')); } catch { throw new Error(`${p} nao e um JSON valido. Corrija e rode de novo.`); } }
+  const antes = JSON.stringify(j);
+  j.mcpServers = j.mcpServers || {};
+  const s = j.mcpServers['claude-code-memory'] = { command: 'node', args: [path.join(raiz, 'memory', 'mcp-memory', 'src', 'index.js')], ...(j.mcpServers['claude-code-memory'] || {}) };
+  const velho = s.env || {}, g = c.geminiKey || velho.GEMINI_API_KEY || '', o = c.openaiKey || velho.OPENAI_API_KEY || '';
+  s.env = { ...velho, MEMORY_DB_HOST: c.dbHost, MEMORY_DB_PORT: String(c.dbPort), MEMORY_DB_USER: c.dbUser, MEMORY_DB_PASSWORD: c.dbPassword, MEMORY_DB_NAME: c.dbName, EMBEDDING_PROVIDER: velho.EMBEDDING_PROVIDER && (velho.GEMINI_API_KEY || velho.OPENAI_API_KEY) ? velho.EMBEDDING_PROVIDER : (g || !o ? 'gemini' : 'openai'), GEMINI_API_KEY: g, OPENAI_API_KEY: o };
+  if (JSON.stringify(j) !== antes) fs.writeFileSync(p, JSON.stringify(j, null, 2) + '\n', { mode: 0o600 });
+  fs.chmodSync(p, 0o600);
+}
+
+function ajustarSandbox() {
+  if (!precisaSandbox()) return;
+  const rc = path.join(os.homedir(), '.bashrc'); const txt = fs.existsSync(rc) ? fs.readFileSync(rc, 'utf8') : '';
+  if (txt.includes('IS_SANDBOX=1')) return;
+  fs.appendFileSync(rc, `${txt && !txt.endsWith('\n') ? '\n' : ''}\n# CCE: permite abrir o Claude Code como root com defaultMode=bypassPermissions\nexport IS_SANDBOX=1\n`);
+  console.log('  ~/.bashrc: adicionado IS_SANDBOX=1 (sem isso o Claude Code nao abre como root). Rode: source ~/.bashrc');
+}
+
+main().catch((e) => { console.error(`\nERRO: ${e.message}\n`); process.exit(1); });

@@ -1,0 +1,213 @@
+{
+ "saida": "final/clima-exemplo.mp4",
+ "fim": 34.3,
+ "cenas": [
+  {
+   "arquivo": "cenas/c1c.mp4",
+   "ss": 0.0,
+   "dur": 3.05,
+   "de": 0.0,
+   "ate": 3.66,
+   "vol": 0.105
+  },
+  {
+   "arquivo": "cenas/c2.mp4",
+   "ss": 0.5,
+   "dur": 2.04,
+   "de": 3.66,
+   "ate": 5.7,
+   "vol": 0.21
+  },
+  {
+   "arquivo": "cenas/c3.mp4",
+   "ss": 1.5,
+   "dur": 5.0,
+   "de": 5.7,
+   "ate": 8.15,
+   "vol": 0.14
+  },
+  {
+   "arquivo": "cenas/c4.mp4",
+   "ss": 0.0,
+   "dur": 3.95,
+   "de": 8.15,
+   "ate": 12.1,
+   "vol": 0.14
+  },
+  {
+   "arquivo": "cenas/c5.mp4",
+   "ss": 2.6,
+   "dur": 2.15,
+   "de": 12.1,
+   "ate": 14.25,
+   "vol": 0.175
+  },
+  {
+   "arquivo": "cenas/c6.mp4",
+   "ss": 0.5,
+   "dur": 3.2,
+   "de": 14.25,
+   "ate": 17.45,
+   "vol": 0.21
+  },
+  {
+   "arquivo": "faceswap/cena1.mp4",
+   "ss": 1.0,
+   "dur": 3.31,
+   "de": 17.45,
+   "ate": 20.76,
+   "vol": 0.07
+  },
+  {
+   "arquivo": "faceswap/cena2.mp4",
+   "ss": 0.3,
+   "dur": 1.14,
+   "de": 20.76,
+   "ate": 21.9,
+   "vol": 0.105
+  },
+  {
+   "arquivo": "faceswap/cena3-fix.mp4",
+   "ss": 0.0,
+   "dur": 2.4,
+   "de": 21.9,
+   "ate": 24.3,
+   "vol": 0.14
+  },
+  {
+   "arquivo": "faceswap/cena4.mp4",
+   "ss": 1.5,
+   "dur": 1.5,
+   "de": 24.3,
+   "ate": 25.8,
+   "vol": 0.105
+  },
+  {
+   "arquivo": "faceswap/cena5.mp4",
+   "ss": 1.0,
+   "dur": 3.4,
+   "de": 25.8,
+   "ate": 29.2,
+   "vol": 0.105
+  }
+ ],
+ "vozes": [
+  {
+   "arquivo": "audio/gemini-tts/Puck.mp3",
+   "inicio": 0
+  }
+ ],
+ "musica": {
+  "arquivo": "final/assets/musica.mp3",
+  "pular": 2.0,
+  "volume": 0.085
+ },
+ "textos": [
+  {
+   "de": 0.4,
+   "ate": 3.66,
+   "texto": "41,9°C",
+   "estilo": "grande"
+  },
+  {
+   "de": 0.6,
+   "ate": 3.66,
+   "texto": "CIDADE EXEMPLO",
+   "estilo": "tag"
+  },
+  {
+   "de": 20.76,
+   "ate": 21.9,
+   "texto": "INSTALAÇÃO",
+   "estilo": "selo"
+  },
+  {
+   "de": 21.9,
+   "ate": 24.3,
+   "texto": "MANUTENÇÃO PREVENTIVA",
+   "estilo": "selo"
+  },
+  {
+   "de": 24.3,
+   "ate": 25.8,
+   "texto": "MANUTENÇÃO CORRETIVA",
+   "estilo": "selo"
+  }
+ ],
+ "legendas": "final/legendas.ass",
+ "legenda": {
+  "palavras": "audio/gemini-tts/palavras.json",
+  "saida": "final/legendas.ass",
+  "fim": 29.2,
+  "troca": {
+   "CLIMAX EXEMPLO": "CLIMA EXEMPLO"
+  },
+  "chave": [
+   "CIDADE EXEMPLO",
+   "CALOR",
+   "OVO",
+   "CALÇADA",
+   "PICOLÉ",
+   "FREEZER",
+   "CACHORRO",
+   "GELADEIRA",
+   "AVÓ",
+   "VENTILADOR",
+   "AR-CONDICIONADO",
+   "QUENTE",
+   "CLIMA",
+   "EXEMPLO",
+   "INSTALAÇÃO",
+   "PREVENTIVA",
+   "CORRETIVA",
+   "VILA EXEMPLO",
+   "REGIÃO"
+  ],
+  "grupos": "RAPAZ | AQUI EM CIDADE EXEMPLO | FAZ TANTO CALOR | QUE O OVO | FRITA NA CALÇADA | O PICOLÉ DERRETE | ANTES DE SAIR | DO FREEZER | O COITADO | DO CACHORRO | DORME DE FRENTE | À GELADEIRA | COM A PORTA ABERTA | A AVÓ ABANA | O VENTILADOR | E O SEU | AR-CONDICIONADO | FAZ BARULHO | E SOPRA QUENTE | AÍ É COM A GENTE | NÓS DA | CLIMA EXEMPLO | FAZEMOS INSTALAÇÃO | MANUTENÇÃO PREVENTIVA | DO BÁSICO | AO AVANÇADO | E MANUTENÇÃO | CORRETIVA | ATENDEMOS | EM CIDADE EXEMPLO | VILA EXEMPLO | E TODA A REGIÃO",
+  "tamanho": 138,
+  "margem": 470
+ },
+ "cartao": {
+  "de": 29.2,
+  "fundo": {
+   "arquivo": "faceswap/cena1.mp4",
+   "ss": 4.4
+  },
+  "logo": "final/assets/logo-card.png",
+  "logo_y": 420,
+  "linhas": [
+   {
+    "texto": "AGENDE SEU ORÇAMENTO",
+    "y": 1010,
+    "tamanho": 92,
+    "atraso": 0.5
+   },
+   {
+    "texto": "WHATSAPP",
+    "y": 1190,
+    "tamanho": 48,
+    "cor": "0x7CFC9A",
+    "atraso": 1.0
+   },
+   {
+    "texto": "(00) 90000-0000",
+    "y": 1245,
+    "tamanho": 96,
+    "atraso": 1.0
+   },
+   {
+    "texto": "INSTAGRAM",
+    "y": 1420,
+    "tamanho": 48,
+    "cor": "0x64B5F6",
+    "atraso": 1.5
+   },
+   {
+    "texto": "@CLIMAEXEMPLO",
+    "y": 1475,
+    "tamanho": 92,
+    "atraso": 1.5
+   }
+  ]
+ }
+}

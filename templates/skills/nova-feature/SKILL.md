@@ -52,12 +52,12 @@ Apos plano aprovado pelo usuario:
 ### Execucao
 
 ```
-TeamCreate: { team_name: "feature-[nome]", description: "[descricao da feature]" }
+Time: feature-[nome] ([descricao da feature]). Cada teammate = Agent com `name`; falam entre si por SendMessage (ver skill agent-teams)
 
 Wave 1: backend-dev (banco + API precisam existir primeiro)
 Wave 2 (apos Wave 1): frontend-dev + test-dev (paralelo)
 Quality Gate: build + testes + health check
-TeamDelete
+Encerrar: avisar o time por SendMessage e TaskStop em quem ainda estiver rodando
 ```
 
 ### Regras

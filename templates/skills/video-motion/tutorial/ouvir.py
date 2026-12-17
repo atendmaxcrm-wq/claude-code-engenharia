@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Gemini ouve a narração e aponta pronúncia ruim (chave Gemini do projeto do cliente, nunca a do CRMAX).
+# Gemini ouve a narração e aponta pronúncia ruim (chave Gemini do projeto do cliente).
 # Uso: GEMINI_API_KEY=... python3 ouvir.py assets/narracao.mp3
 import json, os, sys, base64, urllib.request
 b = base64.b64encode(open(sys.argv[1], "rb").read()).decode()

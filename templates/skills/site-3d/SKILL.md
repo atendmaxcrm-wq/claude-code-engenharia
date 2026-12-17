@@ -136,7 +136,7 @@ Cada item e testavel. Reprovou um -> nao esta pronto. Esta e a diferenca entre "
 - [ ] **Scroll:** nao mistura ScrollControls com ScrollTrigger pin no mesmo eixo. `dispose()`
       no unmount; `renderer.info.memory` sem vazamento crescente.
 
-Validacao no teste-aios: `next build` + `next start` (NUNCA `next dev` para acesso externo -
+Validacao: `next build` + `next start` (NUNCA `next dev` para acesso externo -
 regra do projeto). Screenshot desktop + mobile via Playwright, console sem erro, objeto
 reagindo a scroll/mouse. Rodar `/safari-check` se for entregar pra cliente.
 
@@ -146,13 +146,13 @@ reagindo a scroll/mouse. Rodar `/safari-check` se for entregar pra cliente.
 cenas draw-call-heavy. Chunk separado. Marcar como tier ponta, nao default - so quando a cena
 realmente satura draw calls e o publico tem hardware recente.
 
-## Regras teste-aios (criticas)
+## Regras criticas
 
 - **Next.js 16 + Tailwind v4 + Turbopack.** Para spacing/sizing usar inline `style={{}}`
   (classes Tailwind nao refletem confiavelmente). Classes genericas (flex/grid) ok.
 - **next build + next start** para acesso via IP/dominio. `next dev` so localhost.
 - **Heredoc proibido** via Bash - usar Write tool.
-- **Portas livres:** 3113-3115 (verificar `ss -tlnp` antes de subir).
+- **Porta:** conferir uma livre com `ss -tlnp` antes de subir.
 - **Sem em-dash** em conteudo PT-BR.
 
 ## Skills relacionadas

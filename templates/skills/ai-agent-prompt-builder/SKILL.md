@@ -46,14 +46,14 @@ Usar quando: criar agente complexo do zero (prompt + KB + tools + fluxos) ou ree
 ### Execucao
 
 ```
-TeamCreate: { team_name: "agent-build", description: "Build [nome-agente]" }
+Time: agent-build (Build [nome-agente]). Cada teammate = Agent com `name`; falam entre si por SendMessage (ver skill agent-teams)
 
 Wave 1: context-researcher (Explore) — coleta todo material bruto necessario
 Wave 2 (paralelo, apos Wave 1): prompt-architect + kb-builder
   - prompt-architect recebe briefing + material do researcher → escreve prompt
   - kb-builder recebe briefing + material do researcher → escreve KB
 Quality Gate: Lead revisa ambos com references/analysis-checklist.md
-TeamDelete
+Encerrar: avisar o time por SendMessage e TaskStop em quem ainda estiver rodando
 ```
 
 ### Regras
@@ -127,3 +127,7 @@ Ao analisar agentes existentes, entregue:
 
 - `assets/prompt-template.md` — Template inicial para novos prompts de agente
 - `assets/kb-template.md` — Template inicial para novas bases de conhecimento
+
+## Briefing do cliente
+
+Agente novo começa pelo briefing: `.claude/skills/ai-agent-prompt-builder/assets/briefing-cliente.md` (9 blocos para o cliente preencher ou responder por áudio; dele saem o prompt e a KB).

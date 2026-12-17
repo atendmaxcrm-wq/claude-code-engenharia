@@ -9,4 +9,4 @@ bash .claude/skills/video-motion/capturar_marca.sh https://seusite.com .   # ger
 bash .claude/skills/video-motion/revisar.sh .                                # loop de crítica até tudo >= 8
 bash .claude/skills/video-motion/renderizar.sh . --formato todos
 ```
-Feito com o site da Novuum (Syne + DM Mono, #39e88e); o print usado foi `assets/marca/prints/scroll-000.png` da captura.
+Feito com o site de uma agência (Syne + DM Mono, #39e88e); o print usado foi `assets/marca/prints/scroll-000.png` da captura.

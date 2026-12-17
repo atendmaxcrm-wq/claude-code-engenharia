@@ -5,7 +5,7 @@ description: Pipeline de CODIGO em ondas (o motor que constroi o sistema real, i
 
 # Codar em Ondas (mockups aprovados -> codigo verificado, em ondas)
 
-> Skill do CCE. Irma da pipeline-fiel, mas pra CODIGO. Nasceu no CRMAX 2.
+> Skill do CCE. Irma da pipeline-fiel, mas pra CODIGO. Validada num CRM real.
 
 Orquestrar a construcao de codigo em ondas: $ARGUMENTS
 
@@ -25,8 +25,8 @@ solo. Humano aprova por modulo (codigo e alto risco).
 ## Fase 0 - Pre-requisitos (o que ela CONSOME)
 - **MOCKUP APROVADO (OBRIGATORIO)** = alvo visual/UX/campos canonico (ex.: docs/mockups-aprovados/).
 - **BLUEPRINT-TEXTO (OPCIONAL, define a PROFUNDIDADE da spec):** a LOGICA / data model / regras do
-  sistema-fonte. COM ele (**Modo A**, ex.: CRMAX 2 replicando o Clinic Expert) a spec captura a
-  PROVENIENCIA real ("x vem de y igual ao CE") + regras + ciclos de vida. SEM ele (**Modo B**,
+  sistema-fonte. COM ele (**Modo A**, ex.: replicar um SaaS de referencia) a spec captura a
+  PROVENIENCIA real ("x vem de y igual ao sistema-fonte") + regras + ciclos de vida. SEM ele (**Modo B**,
   produto proprio greenfield) a spec INFERE a logica a partir do mockup + decisoes de produto:
   suficiente pra CRUD simples, arriscado pra logica complexa (comissao, split, FEFO, titulo->parcela->
   liquidacao). Regra: mockup = a CARA; blueprint = a LOGICA. Os dois juntos = fidelidade de logica.
@@ -72,7 +72,7 @@ app SOBE + health OK. So congela quando passa. TUDO na Fase C depende deste cont
 
 ## REGRAS INVIOAVEIS
 1. Fundacao (Fase B) e SOLO e vem ANTES de qualquer paralelismo de codigo. Sem excecao.
-2. agent-teams (time implicito nomeado + task list + SendMessage), NUNCA Workflow solto; modulos paralelos SEMPRE em git worktree.
+2. agent-teams (time implicito: Agent com `name` + SendMessage), NUNCA Workflow solto; modulos paralelos SEMPRE em git worktree.
 3. Gate de codigo = build + testes REAIS + health-check. Nunca so "parece certo".
 4. NUNCA fazer merge nem aprovar codigo no lugar do dono. Teste que falha se auto-corrige; produto/merge se pergunta.
 5. Consumir a SPEC aprovada + a FUNDACAO congelada. Nao reinventar scaffold/tokens/componentes/schema.
