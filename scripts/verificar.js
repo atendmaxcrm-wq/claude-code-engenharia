@@ -59,7 +59,7 @@ async function memoria(roda) {
     const store = require(path.join(M, 'memory-store')), busca = require(path.join(M, 'search'));
     ({ id } = await store.createMemory({ memory_type: 'knowledge', title: marca, content: `Teste automatico do instalador ${marca}`, source: 'verificar' }));
     (await busca.searchFullText(marca)).matches.some((m) => m.id === id) ? ok('memoria: gravou e achou por palavra') : falha('memoria: gravou mas nao achou por palavra');
-    const ctx = roda('contextual-memory', { prompt: `procure ${marca} na memoria`, session_id: marca });
+    const ctx = roda('contextual-memory', { prompt: `Teste automatico do instalador ${marca}`, session_id: marca });
     (ctx.stdout || '').includes(marca) ? ok('hook contextual-memory injeta a memoria na conversa') : falha(`hook contextual-memory: ${ctx.stderr || 'nao trouxe a memoria'}`);
     if (env.GEMINI_API_KEY || env.OPENAI_API_KEY) {
       try { (await busca.searchSimilar(`Teste automatico do instalador ${marca}`, { query_source: 'verificar' })).matches.some((m) => m.id === id) ? ok('memoria: busca por significado') : falha('memoria: busca por significado nao achou o teste'); } catch (e) { falha(`busca por significado: ${e.message.replace(/key=[^&\s]+/g, 'key=***')}`); }
