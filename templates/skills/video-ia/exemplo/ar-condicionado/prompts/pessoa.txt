@@ -1,0 +1,3 @@
+THE PERSON: the first reference images are photos of ONE real person (front, left profile, right profile, back, face close-up), used with their written authorization. Reproduce THEM exactly, this must be recognizably the same person.
+<Descreva aqui, em inglês e olhando as fotos: formato do rosto, porte físico, cabelo (cor, comprimento, volume, entradas), barba, sobrancelhas, olhos, tom de pele.>
+Do NOT make the person slimmer, younger or more handsome, do NOT change the hair length.

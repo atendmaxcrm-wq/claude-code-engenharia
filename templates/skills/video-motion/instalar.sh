@@ -28,7 +28,8 @@ fi
 
 # fontes (OFL, Google Fonts): a skill nao carrega binarios
 mkdir -p "$VM/fonts"
-for f in "intertight/InterTight%5Bwght%5D.ttf:InterTight.ttf" "jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf:JetBrainsMono.ttf"; do
+# Montserrat e Anton: legenda, etiquetas e capa do modo série (exemplos/serie-a-queda-ep02/preparar.sh copia para assets/)
+for f in "intertight/InterTight%5Bwght%5D.ttf:InterTight.ttf" "jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf:JetBrainsMono.ttf" "montserrat/Montserrat%5Bwght%5D.ttf:Montserrat.ttf" "anton/Anton-Regular.ttf:Anton.ttf"; do
   [ -s "$VM/fonts/${f#*:}" ] || curl -sL -o "$VM/fonts/${f#*:}" "https://raw.githubusercontent.com/google/fonts/main/ofl/${f%%:*}"
 done
 

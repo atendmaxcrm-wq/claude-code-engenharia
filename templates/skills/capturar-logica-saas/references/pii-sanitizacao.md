@@ -9,7 +9,7 @@ Rodar SEMPRE antes do empacotar.sh (que ate falha se o manifest sanitizado nao e
 ## 1. Manifest
 
 ```bash
-CAP_ROOT=/root/<slug>-blueprint node scripts/sanitizar-manifest.mjs
+CAP_ROOT=$HOME/<slug>-blueprint node scripts/sanitizar-manifest.mjs
 ```
 
 Remove `navLinks` e `listItems` de cada tela (a sidebar carrega a lista de chat/clientes com

@@ -59,7 +59,7 @@ Usar quando: decisao critica (lib core do projeto), multiplas alternativas viave
 ### Execucao
 
 ```
-TeamCreate: { team_name: "tech-research", description: "Evaluate [tech/lib]" }
+Time: tech-research (Evaluate [tech/lib]). Cada teammate = Agent com `name`; falam entre si por SendMessage (ver skill agent-teams)
 
 Wave 1 (todos paralelos — read-only):
 - npm-researcher: WebSearch npm trends, GitHub repos, changelogs
@@ -70,7 +70,7 @@ Comunicacao: Researchers avisam uns aos outros sobre achados relevantes.
 Ex: npm-researcher descobre lib com 0 releases em 6 meses → avisa os outros.
 
 Consolidacao: Lead monta matriz de decisao com dados dos 3 researchers.
-TeamDelete
+Encerrar: avisar o time por SendMessage e TaskStop em quem ainda estiver rodando
 ```
 
 ### Formato da Recomendacao

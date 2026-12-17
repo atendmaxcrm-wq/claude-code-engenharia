@@ -2,7 +2,7 @@
 // navLinks e listItems capturam a sidebar (lista de chat/clientes com nomes reais) e a
 // barra lateral de toda tela -> DROPADOS. Gera manifest-sanitizado.json ao lado.
 //
-// Uso: CAP_ROOT=/root/<slug>-blueprint node sanitizar-manifest.mjs
+// Uso: CAP_ROOT=$HOME/<slug>-blueprint node sanitizar-manifest.mjs
 // Depois: conferir MANUALMENTE os screenshots de modal (modal sobre lista vaza os nomes
 // atras) e excluir os que mostram dado real. Ver references/pii-sanitizacao.md.
 import fs from 'node:fs';

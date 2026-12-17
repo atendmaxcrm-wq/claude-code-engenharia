@@ -1,6 +1,6 @@
 # 2FA por email - as 3 vias de resolver o codigo
 
-O gargalo do Clinicorp: o login manda um codigo de 6 digitos por email a cada sessao (e
+O gargalo do SaaS odontologico: o login manda um codigo de 6 digitos por email a cada sessao (e
 codigo velho > ~5min expira). Sem resolver isso, a captura trava toda hora pedindo codigo.
 A solucao e dar ao script uma forma de LER o codigo. Tres vias, em ordem de preferencia.
 
@@ -20,20 +20,20 @@ Isso significa que QUALQUER das 3 vias funciona sem mexer no run.mjs - muda so Q
 
 `code-watcher.py` fica de olho no `_need_code.flag`; quando aparece, conecta na caixa por
 IMAP, acha o email do codigo recebido DEPOIS do flag, extrai os N digitos e escreve o
-`_code.txt`. Login 100% automatico, sem relay humano. Foi assim no Clinicorp (Hostinger).
+`_code.txt`. Login 100% automatico, sem relay humano. Foi assim no SaaS odontologico (Hostinger).
 
 Funciona pra qualquer provedor IMAP (Hostinger, Gmail com app-password, Zoho, etc). O
 filtro do remetente/assunto e por env (`CAP_MAIL_FROM`), pra achar o email certo.
 
 ```bash
 # 1) testar o acesso e ver que codigo ele acharia (antes de logar)
-CAP_ROOT=/root/<slug>-blueprint \
+CAP_ROOT=$HOME/<slug>-blueprint \
 CAP_MAIL_HOST=imap.hostinger.com CAP_MAIL_USER=caixa@dominio CAP_MAIL_PASS=... \
-CAP_MAIL_FROM='clinicorp|verifica|codigo|acesso' \
+CAP_MAIL_FROM='nome-do-sistema|verifica|codigo|acesso' \
 python3 code-watcher.py test
 
 # 2) rodar o watcher (background) junto com o run.mjs
-CAP_ROOT=/root/<slug>-blueprint \
+CAP_ROOT=$HOME/<slug>-blueprint \
 CAP_MAIL_HOST=imap.hostinger.com CAP_MAIL_USER=... CAP_MAIL_PASS=... \
 python3 code-watcher.py
 ```
@@ -48,12 +48,11 @@ pra ler o codigo pela tool de email (procurar o email recente do remetente do si
 extrair os digitos) e escrever no `_code.txt` a mao:
 
 ```bash
-echo "123456" > /root/<slug>-blueprint/_recon/_code.txt
+echo "123456" > $HOME/<slug>-blueprint/_recon/_code.txt
 ```
 
-ARMADILHA: confirmar que a conta conectada e a MESMA que RECEBE o codigo. No Clinicorp o
-Gmail conectado (`gleidsongirao0631@gmail.com`) NAO era o destinatario (o codigo ia pra
-`gleidson@atendmax.com`); nesse caso a via (B) nao serve, cair pra (A) ou (C).
+ARMADILHA: confirmar que a conta conectada e a MESMA que RECEBE o codigo. Ja aconteceu de o
+Gmail conectado NAO ser o destinatario (o codigo ia pra outra caixa); nesse caso a via (B) nao serve, cair pra (A) ou (C).
 
 ## (C) Relay manual - fallback universal
 
@@ -62,14 +61,14 @@ seguranca quando (A) e (B) falham. O run.mjs escreve o `_need_code.flag` e ESPER
 O usuario le o codigo (no celular / no email) e o passa; escrever no arquivo:
 
 ```bash
-echo "123456" > /root/<slug>-blueprint/_recon/_code.txt
+echo "123456" > $HOME/<slug>-blueprint/_recon/_code.txt
 ```
 
 Como o run.mjs roda em background, da pra monitorar quando ele pede o codigo:
 
 ```bash
 # aparece uma linha "codigo pedido (tentativa N)" quando esta esperando
-tail -f /root/<slug>-blueprint/_recon/_progress.log
+tail -f $HOME/<slug>-blueprint/_recon/_progress.log
 ```
 
 ---

@@ -61,6 +61,7 @@ function l2normalize(vec) {
 
 async function geminiEmbedSingle(text) {
   const key = getGeminiKey();
+  if (!key) throw new Error('GEMINI_API_KEY nao configurada: memoria fica so com busca por palavra');
   const url = `${GEMINI_BASE}/models/${GEMINI_MODEL}:embedContent?key=${key}`;
   const body = {
     model: `models/${GEMINI_MODEL}`,
@@ -84,6 +85,7 @@ async function geminiEmbedSingle(text) {
 
 async function geminiEmbedBatch(texts) {
   const key = getGeminiKey();
+  if (!key) throw new Error('GEMINI_API_KEY nao configurada: memoria fica so com busca por palavra');
   const url = `${GEMINI_BASE}/models/${GEMINI_MODEL}:batchEmbedContents?key=${key}`;
   const requests = texts.map((t) => ({
     model: `models/${GEMINI_MODEL}`,

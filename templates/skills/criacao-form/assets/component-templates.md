@@ -122,7 +122,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "TITULO | Makewl",
+  title: "TITULO | Sua Marca",
   description: "DESCRICAO",
   icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
 };
@@ -138,9 +138,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 
 ---
 
-## MakewlLogo.tsx
+## BrandLogo.tsx
 
-Componente de logo responsivo. Usa `/logo-makewl.png` (2528x490px, aspect ratio 5.16:1).
+Componente de logo responsivo. Usa `/logo.png` (2528x490px, aspect ratio 5.16:1).
 
 ```tsx
 "use client";
@@ -151,11 +151,11 @@ import Image from "next/image";
 const ASPECT_RATIO = 5.16; // 2528 / 490
 const HEIGHTS = { sm: 24, md: 32, lg: 44 };
 
-interface MakewlLogoProps {
+interface BrandLogoProps {
   size?: "sm" | "md" | "lg";
 }
 
-export default function MakewlLogo({ size = "md" }: MakewlLogoProps) {
+export default function BrandLogo({ size = "md" }: BrandLogoProps) {
   const h = HEIGHTS[size];
   const w = Math.round(h * ASPECT_RATIO);
 
@@ -166,8 +166,8 @@ export default function MakewlLogo({ size = "md" }: MakewlLogoProps) {
       transition={{ duration: 0.5 }}
     >
       <Image
-        src="/logo-makewl.png"
-        alt="Makewl"
+        src="/logo.png"
+        alt="Sua Marca"
         width={w}
         height={h}
         className="w-auto"
@@ -181,10 +181,10 @@ export default function MakewlLogo({ size = "md" }: MakewlLogoProps) {
 
 ---
 
-## MakewlHeader.tsx
+## BrandHeader.tsx
 
-Header premium padrao Makewl. Usado na primeira tela de formularios/diagnosticos.
-Baseado no design de producao de arquetipo.assessoriamakewl.com.br.
+Header premium. Usado na primeira tela de formularios/diagnosticos.
+Baseado num projeto em producao.
 
 **Elementos:**
 1. Logo com linhas accent de cada lado
@@ -198,7 +198,7 @@ Baseado no design de producao de arquetipo.assessoriamakewl.com.br.
 import { motion } from "framer-motion";
 import Image from "next/image";
 
-interface MakewlHeaderProps {
+interface BrandHeaderProps {
   /** Texto antes da palavra-chave. Ex: "Descubra seu" */
   titlePrefix: string;
   /** Palavra em italico serif com cor accent. Ex: "Arquetipo" */
@@ -209,7 +209,7 @@ interface MakewlHeaderProps {
 
 const ease = [0.25, 0.46, 0.45, 0.94];
 
-export default function MakewlHeader({ titlePrefix, titleKeyword, subtitle }: MakewlHeaderProps) {
+export default function BrandHeader({ titlePrefix, titleKeyword, subtitle }: BrandHeaderProps) {
   return (
     <div className="text-center" style={{ marginBottom: 20 }}>
       {/* Logo com linhas accent */}
@@ -222,8 +222,8 @@ export default function MakewlHeader({ titlePrefix, titleKeyword, subtitle }: Ma
       >
         <div className="w-8 h-px bg-[var(--color-accent)] opacity-50" />
         <Image
-          src="/logo-makewl.png"
-          alt="Makewl"
+          src="/logo.png"
+          alt="Sua Marca"
           width={130}
           height={25}
           className="h-5 w-auto"
@@ -297,13 +297,13 @@ export default function MakewlHeader({ titlePrefix, titleKeyword, subtitle }: Ma
 
 **Uso:**
 ```tsx
-<MakewlHeader
+<BrandHeader
   titlePrefix="Descubra seu"
   titleKeyword="Arquetipo"
   subtitle="15 perguntas &middot; resultado personalizado com IA"
 />
 
-<MakewlHeader
+<BrandHeader
   titlePrefix="Diagnostico para"
   titleKeyword="Clinicas"
   subtitle="13 categorias &middot; analise estrategica com IA"
@@ -383,9 +383,9 @@ const STEPS = [
 export default function LoadingAnalysis() {
   return (
     <div className="gradient-mesh flex min-h-screen flex-col items-center justify-center px-4">
-      {/* Logo Makewl */}
+      {/* Logo da marca */}
       <div style={{ marginBottom: 40 }}>
-        <MakewlLogo size="sm" />
+        <BrandLogo size="sm" />
       </div>
 
       {/* Pulsing orb */}

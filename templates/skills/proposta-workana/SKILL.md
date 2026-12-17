@@ -125,7 +125,7 @@ Checklist antes de entregar:
 
 ### Passo 5: Salvar e Entregar
 
-1. Salvar proposta em `/root/teste-aios/docs/propostas-workana/YYYY-MM-DD_nome-do-projeto.txt`
+1. Salvar proposta em `docs/propostas-workana/YYYY-MM-DD_nome-do-projeto.txt`
    - Arquivo .txt com texto plano, pronto pra copiar e colar direto no campo "Detalhes da proposta" do Workana
    - SEM markdown, SEM formatacao rica, SEM blocos de codigo
    - O campo do Workana e textarea simples (texto plano)
@@ -151,13 +151,13 @@ Usar quando: cliente tem site/empresa identificavel, projeto e complexo, quer pr
 ### Execucao
 
 ```
-TeamCreate: { team_name: "workana-proposal", description: "Proposta personalizada para [projeto]" }
+Time: workana-proposal (Proposta personalizada para [projeto]). Cada teammate = Agent com `name`; falam entre si por SendMessage (ver skill agent-teams)
 
 Wave 1 (paralelo — pesquisa):
 - scraper: Executa site-scraper.py no site do cliente
   → Extrai: servicos, equipe, valores, clientes, tecnologia, tom de comunicacao
   → Identifica: dores, gaps, oportunidades onde o freelancer pode agregar
-  → Salva em: /root/teste-aios/scraping-output/[nome-cliente]/
+  → Salva em: scraping-output/[nome-cliente]/
 
 - briefing-analyst: Analisa briefing completo do Workana
   → Extrai: objetivo real, requisitos, perguntas, restricoes, budget
@@ -190,7 +190,7 @@ Quality Gate:
 - Verificacao de tamanho (max 1 pagina, 5 paragrafos)
 - Verificacao de personalizacao (menciona 3+ detalhes especificos do projeto)
 
-TeamDelete
+Encerrar: avisar o time por SendMessage e TaskStop em quem ainda estiver rodando
 ```
 
 ### Quando NAO usar Agent Teams

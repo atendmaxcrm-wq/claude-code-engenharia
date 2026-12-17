@@ -31,13 +31,11 @@ Pedido do usuario
     |       -> Planejar -> implementar -> validar
     |
     |-- E TAREFA GRANDE / complexa / multiplos arquivos?
-    |   -> Usar /agent-teams (orquestracao nativa: TeamCreate + TaskCreate + SendMessage + quality gate)
+    |   -> Usar /agent-teams (time nomeado: Agent com `name` + SendMessage entre eles + quality gate)
     |   -> Decompor em ondas paralelas -> apresentar plano -> aguardar aprovacao
-    |   -> PROIBIDO o atalho: NUNCA disparar Agent tool em paralelo NEM usar Workflow
-    |      sem TeamCreate antes. Isso reverte pra subagents isolados (sem time, sem
-    |      task list compartilhada, sem quality gate) e e exatamente o anti-padrao
-    |      que a skill /agent-teams existe para impedir. Se a tarefa e grande e
-    |      paralelizavel, e /agent-teams — nao improvisar fan-out por ser "mais facil".
+    |   -> PROIBIDO o atalho: disparar Agent em paralelo SEM nome e sem divisao de arquivos,
+    |      ou usar Workflow solto. Isso vira subagents isolados (sem conversa entre eles,
+    |      sem quality gate), que e o anti-padrao que a skill /agent-teams existe para impedir.
     |
     |-- E AJUSTE SIMPLES / texto / cor / campo / tweak pequeno?
     |   -> Implementar direto (sem processo formal)
@@ -85,7 +83,7 @@ ENTENDER -> PESQUISAR (se necessario) -> PLANEJAR -> IMPLEMENTAR -> VALIDAR
 ### 3. Planejar Antes de Codar
 - Ajuste simples: implementar direto
 - Feature media (2-5 arquivos): listar passos, implementar sequencial
-- Feature grande (5+ arquivos): usar /agent-teams (orquestracao nativa: TeamCreate + TaskCreate + teammates com team_name + SendMessage + quality gate + TeamDelete). NUNCA disparar Agent tool em paralelo NEM usar Workflow sem criar time antes — o atalho reverte pra subagents isolados e e proibido.
+- Feature grande (5+ arquivos): usar /agent-teams (time nomeado + SendMessage + quality gate). NUNCA disparar Agent em paralelo sem nome e sem divisao de arquivos, nem Workflow solto.
 - SEMPRE apresentar plano para features medias/grandes antes de implementar
 
 ### 4. Validar Sempre

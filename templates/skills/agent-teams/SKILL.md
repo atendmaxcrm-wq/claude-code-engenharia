@@ -1,6 +1,6 @@
 ---
 name: agent-teams
-description: "Orquestracao multi-agent com Agent Teams nativo do Claude Code. Cria times reais com comunicacao entre teammates, task list compartilhada e quality gates. Use para tarefas grandes que envolvem multiplos arquivos ou dominios. Ativa quando o usuario pede: agent teams, time de agentes, trabalho paralelo, decompor tarefa, orquestrar agentes, swarm, ou qualquer tarefa complexa que beneficie de paralelismo."
+description: "Orquestracao multi-agent com Agent Teams nativo do Claude Code. Cria times reais com comunicacao entre teammates, divisao de arquivos e quality gates. Use para tarefas grandes que envolvem multiplos arquivos ou dominios. Ativa quando o usuario pede: agent teams, time de agentes, trabalho paralelo, decompor tarefa, orquestrar agentes, swarm, ou qualquer tarefa complexa que beneficie de paralelismo."
 ---
 
 # Agent Teams - Orquestracao Multi-Agent Nativa
@@ -9,72 +9,43 @@ Tarefa recebida: $ARGUMENTS
 
 ---
 
-## STOP - GATE DE ADERENCIA (LEIA ANTES DE QUALQUER COISA)
+## STOP - LEIA ANTES DE SPAWNAR
 
-As ferramentas `TeamCreate`, `TaskCreate`, `TaskUpdate`, `SendMessage`, `TeamDelete`
-sao **deferred tools** no Claude Code. Elas NAO aparecem no schema inicial da
-sessao - se voce tentar chamar direto, recebe `InputValidationError` e cai
-silenciosamente no Agent tool normal (subagents isolados, SEM time, SEM
-comunicacao). Foi exatamente isso que aconteceu nas tentativas anteriores
-quando "agent-teams nao rodou times de verdade".
+O time do Claude Code e **implicito**: existe um por sessao e nao precisa ser criado.
+As ferramentas antigas `TeamCreate`, `TeamDelete`, `TaskCreate` e o parametro `team_name`
+foram aposentados. Nao procure por elas e nao trave por causa delas.
 
-### Checklist obrigatorio antes de criar o time
+| Para | Use |
+|------|-----|
+| Colocar alguem no time | `Agent` com **`name`** |
+| Conversar (lead e teammates, entre si) | `SendMessage({ to: "<nome>", message: "..." })` |
+| Encerrar quem ainda roda | `TaskStop` |
 
-1. **Carregar schemas com ToolSearch** (PRIMEIRA acao desta skill, sem excecao):
-
-   ```
-   ToolSearch({ query: "select:TeamCreate,TaskCreate,TaskUpdate,SendMessage,TeamDelete,TaskList", max_results: 6 })
-   ```
-
-   Apos esse call, as 6 ferramentas ficam disponiveis ate o fim da sessao.
-
-2. **Confirmar env var ativa** (so se houver duvida): `grep CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS .claude/settings.json` - deve retornar `"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"`. Se ausente, parar e avisar usuario.
-
-3. **NUNCA usar Agent tool sem team_name** dentro do fluxo desta skill. Isso reverte pra subagent isolado.
-
-### Anti-padrao (codigo ERRADO - NAO faca isso)
+`SendMessage` e `TaskStop` podem estar como deferred tools. Carregue primeiro:
 
 ```
-# ERRADO: spawn paralelo sem time, vira 3 subagents isolados sem comunicacao
+ToolSearch({ query: "select:SendMessage,TaskStop", max_results: 2 })
+```
+
+(Versao antiga do Claude Code, em que o ToolSearch ainda devolve `TeamCreate`: crie o time com ela
+e siga o resto igual.)
+
+### O que separa time de agentes soltos
+
+```
+# ERRADO: agentes sem nome, sem divisao de arquivos, sem saber dos colegas
 Agent({ subagent_type: "dev", prompt: "..." })
 Agent({ subagent_type: "dev", prompt: "..." })
-Agent({ subagent_type: "dev", prompt: "..." })
+
+# CERTO: nome, arquivos exclusivos e colegas declarados no prompt (todos no mesmo bloco = paralelo)
+Agent({ name: "api",  subagent_type: "dev", prompt: "... seus arquivos: ... colegas: tela" })
+Agent({ name: "tela", subagent_type: "dev", prompt: "... seus arquivos: ... colegas: api" })
 ```
 
-### Padrao correto
+Nao existe lista de tarefas compartilhada: a divisao vai escrita no prompt de cada um, e o
+lead guarda o quadro de andamento.
 
-```
-# CERTO: ToolSearch -> TeamCreate -> TaskCreate -> Agent com team_name+name
-ToolSearch({ query: "select:TeamCreate,TaskCreate,SendMessage,TeamDelete", max_results: 4 })
-TeamCreate({ team_name: "feature-x", description: "..." })
-TaskCreate({ subject: "..." })  # uma por sub-tarefa
-Agent({ team_name: "feature-x", name: "alice", subagent_type: "dev", prompt: "..." })
-Agent({ team_name: "feature-x", name: "bob",   subagent_type: "dev", prompt: "..." })
-# ... monitor via TaskList + mensagens automaticas ...
-TeamDelete({ team_name: "feature-x" })
-```
-
-### Auto-check rapido
-
-Se voce ja chegou no Passo "Spawnar teammates" mas NAO viu o resultado de uma
-chamada `ToolSearch` retornando os schemas de `TeamCreate`/`TaskCreate`/etc neste
-turno, **volte ao topo e execute o ToolSearch primeiro.** Sem ele, todo o
-restante da skill vira teatro.
-
----
-
----
-
-## COMO FUNCIONA
-
-Agent Teams usa as ferramentas nativas do Claude Code:
-- **TeamCreate** - cria o time + task list compartilhada
-- **Agent tool** com `team_name` + `name` - spawna teammates que entram no time
-- **TaskCreate/TaskUpdate** - gerencia tasks compartilhadas com dependencias
-- **SendMessage** - comunicacao direta entre teammates (peer-to-peer)
-- **TeamDelete** - cleanup ao final
-
-**Voce (lead) coordena.** Teammates sao instancias Claude independentes com contexto proprio.
+**Voce (lead) coordena.** Teammates sao instancias independentes, com contexto proprio.
 
 ---
 
@@ -164,33 +135,28 @@ Apresentar ao usuario neste formato ANTES de executar:
 
 ## FASE 3: EXECUCAO (Apos aprovacao do usuario)
 
-### Passo 1 - Criar o time
-```
-TeamCreate: { team_name: "[nome-descritivo]", description: "[objetivo]" }
-```
+### Passo 1 - Carregar as ferramentas
+`ToolSearch({ query: "select:SendMessage,TaskStop" })`
 
-### Passo 2 - Criar tasks com dependencias
-```
-TaskCreate para cada task do plano
-TaskUpdate com addBlockedBy para definir dependencias
-```
+### Passo 2 - Escrever a divisao
+Um quadro com: teammate, tarefa, arquivos que pode editar, de quem depende. Dependencia = onda
+seguinte: so spawne quem depende depois que a onda anterior terminar e for conferida.
 
-### Passo 3 - Spawnar teammates
-Spawnar teammates da mesma onda em PARALELO (multiplos Agent calls no mesmo bloco):
+### Passo 3 - Spawnar a onda
+Todos da mesma onda em PARALELO (varios Agent no mesmo bloco):
 ```
-Agent tool: {
-  prompt: "[prompt autossuficiente]",
-  team_name: "[nome-do-time]",
+Agent: {
   name: "[nome-do-teammate]",
   subagent_type: "[tipo]",
-  model: "opus"   // PADRAO: opus em TODOS os teammates (versao herda da sessao)
+  prompt: "[prompt autossuficiente]",
+  isolation: "worktree"   // quando mexem em codigo do mesmo repo ao mesmo tempo
 }
 ```
 
 ### Template de prompt para teammate:
 ```
 ## CONTEXTO
-Voce e [papel] no time [nome-do-time].
+Voce e [papel]. Seus colegas: [nome = o que cada um faz].
 Projeto: [stack, framework, patterns relevantes]
 
 ## SUA TAREFA
@@ -205,37 +171,33 @@ Projeto: [stack, framework, patterns relevantes]
 ## RESTRICOES
 - NAO edite arquivos fora da sua lista
 - NAO instale dependencias sem comunicar ao lead
-- Ao terminar, marque sua task como completed via TaskUpdate
+- NAO spawne outros agentes
 
 ## ENTREGAVEL
 [O que exatamente se espera como resultado]
 
 ## COMUNICACAO
 - Para falar com outro teammate: SendMessage to "[nome]"
-- Para reportar ao lead: SendMessage to "lead"
-- Ao terminar: TaskUpdate status completed + mensagem ao lead
+- Ao terminar: responda com o que fez, os arquivos tocados, a evidencia do teste e o que ficou pendente
 ```
 
 ### Passo 4 - Monitorar
 - Mensagens de teammates chegam automaticamente (nao precisa poll)
-- Se teammate ficar idle: verificar se completou a task
+- Teammate parado: ler o que ele entregou e conferir antes de dar como pronto
 - Se teammate travar: SendMessage com orientacao
 - Se conflito detectado: intervir e redirecionar
 
 ### Passo 5 - Quality Gate
 Apos todos teammates completarem:
-1. Verificar que todas tasks estao completed
+1. Conferir a entrega de cada teammate contra o quadro
 2. Build: verificar que compila sem erros
 3. Conflitos: verificar se algum teammate sobrescreveu outro
 4. Health check: curl endpoints se alterou backend
 5. Testes: rodar se existirem
 
-### Passo 6 - Cleanup
-```
-SendMessage to "*": { type: "shutdown_request" }
-[Aguardar todos teammates confirmarem shutdown]
-TeamDelete
-```
+### Passo 6 - Encerrar
+Avise por SendMessage quem ainda estiver rodando e use `TaskStop` no nome de cada um. Nao deixe
+teammate orfao: mensagem de um colega pode religar um agente que ja tinha parado.
 
 ---
 
@@ -279,7 +241,7 @@ TeamDelete
 
 1. **NUNCA criar time sem plano aprovado pelo usuario**
 2. **NUNCA dois teammates editando o mesmo arquivo** (segundo sobrescreve)
-3. **SEMPRE cleanup com TeamDelete ao final**
+3. **SEMPRE encerrar o time ao final** (TaskStop em quem sobrou)
 4. **SEMPRE quality gate antes de declarar concluido**
 5. **NUNCA spawnar mais de 5 teammates simultaneos**
 6. **SEMPRE dar prompt autossuficiente** (teammate nao tem seu contexto)

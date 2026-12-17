@@ -37,7 +37,7 @@ Usar quando: bug afeta multiplas camadas, causa raiz nao obvia, multiplas hipote
 ### Execucao
 
 ```
-TeamCreate: { team_name: "bug-investigation", description: "[bug description]" }
+Time: bug-investigation ([bug description]). Cada teammate = Agent com `name`; falam entre si por SendMessage (ver skill agent-teams)
 
 Wave 1 (todos paralelos — read-only, sem conflito):
 - log-analyst: busca erros em logs, identifica timestamps e patterns
@@ -47,7 +47,7 @@ Wave 1 (todos paralelos — read-only, sem conflito):
 
 Consolidacao: Lead cruza achados de todos teammates
 Diagnostico: Hipoteses ranqueadas por probabilidade
-TeamDelete
+Encerrar: avisar o time por SendMessage e TaskStop em quem ainda estiver rodando
 ```
 
 ### Padrao "Hipoteses Competitivas"

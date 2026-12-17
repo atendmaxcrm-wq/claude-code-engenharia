@@ -73,7 +73,7 @@ Aplicacao tipica:
 | social-automation | `AhqzKk9mZE0EnlENMQDi` | Bricolage Grotesque + Inter | `#050505` | `rgb(234,88,12)` orange + `rgba(249,115,22,0.2)` |
 | yuna | (nao carregou em tempo) | — | — | — |
 
-`AhqzKk9mZE0EnlENMQDi` ja replicado em **crmax-site Hero** (referencia interna funcional).
+`AhqzKk9mZE0EnlENMQDi` ja replicado num hero em producao.
 
 ## Workaround tecnico — iframe sandbox
 

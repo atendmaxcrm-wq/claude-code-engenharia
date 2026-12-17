@@ -3,14 +3,14 @@
 # BLUEPRINT + LEIA-ME + screens (ja revisados) + manifest SANITIZADO + scripts.
 # EXCLUI sessao/logs/storage-state/codigo/senha.
 #
-# Uso: CAP_ROOT=/root/<slug>-blueprint SLUG=<slug> bash empacotar.sh
+# Uso: CAP_ROOT=$HOME/<slug>-blueprint SLUG=<slug> bash empacotar.sh
 #   (opcional) INCLUIR_ACESSO=1  -> inclui um ACESSO.md com a senha (SO se o dono pediu).
 set -euo pipefail
 
 ROOT="${CAP_ROOT:-$(pwd)}"
 SLUG="${SLUG:-$(basename "$ROOT" | sed 's/-blueprint$//')}"
 STAGE="$(mktemp -d)"
-ZIP="/root/${SLUG}-blueprint-pacote.zip"
+ZIP="$HOME/${SLUG}-blueprint-pacote.zip"
 
 cd "$ROOT"
 

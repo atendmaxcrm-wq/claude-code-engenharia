@@ -29,8 +29,8 @@ Sondar o que a captura precisa:
 ```bash
 # Node
 node -v
-# playwright-core (reusar o do my-zap se existir)
-ls /root/my-zap/node_modules/playwright-core/index.js 2>/dev/null && echo "playwright-core OK"
+# playwright-core (na pasta da skill; se faltar: npm i playwright-core)
+ls node_modules/playwright-core/index.js 2>/dev/null && echo "playwright-core OK"
 # Chromium do Playwright
 ls ~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome 2>/dev/null && echo "chromium OK"
 # python3 (so se for usar o watcher de 2FA por email)
@@ -55,7 +55,7 @@ coletar o que ela exige AGORA:
       senha IMAP da caixa que RECEBE o codigo. Setar `CAP_MAIL_HOST/PORT/USER/PASS`.
       Testar com `python3 code-watcher.py test` (lista os ultimos emails e o codigo achado).
 - [ ] **(B) Email conectado ao Claude** (Gmail MCP): confirmar que a caixa conectada e a
-      MESMA que recebe o codigo. (No Clinicorp o Gmail conectado NAO era o destinatario.)
+      MESMA que recebe o codigo. (No SaaS odontologico o Gmail conectado NAO era o destinatario.)
 - [ ] **(C) Relay manual** (fallback / SMS / autenticador): combinar que o usuario vai colar
       o codigo quando o script pedir (o script escreve `_recon/_need_code.flag`; o usuario
       responde escrevendo o codigo em `_recon/_code.txt`).
@@ -73,7 +73,7 @@ Se for **SMS ou app autenticador**: so a via (C) manual serve (nao ha como autom
 ## 6. Workspace
 
 - [ ] Definir a pasta de trabalho FORA de qualquer repo versionado:
-      `CAP_ROOT=/root/<slug>-blueprint`.
+      `CAP_ROOT=$HOME/<slug>-blueprint`.
 - [ ] Nunca dentro de um repo git (vaza screenshots com PII e credenciais no historico).
 
 ---
@@ -84,7 +84,7 @@ Fechar a Fase 0 com uma frase que o usuario confirma, do tipo:
 
 > "Vou capturar o **<sistema>** (conta **<login>**), read-only, pra voce reconstruir
 > **<objetivo>**. Login e **<tipo>**, 2FA por **<email/sms/none>** resolvido via
-> **<IMAP watcher / MCP / manual>**. Workspace em **/root/<slug>-blueprint**. Pacote final
+> **<IMAP watcher / MCP / manual>**. Workspace em **$HOME/<slug>-blueprint**. Pacote final
 > sanitizado (sem PII){, com ACESSO.md incluso / sem senha}. Ok?"
 
 So depois do "ok" seguir pra Fase 1.

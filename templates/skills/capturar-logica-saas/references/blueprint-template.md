@@ -2,8 +2,8 @@
 
 Esqueleto do documento final. Le como "manual de funcionamento" pro agente/dev que vai
 RECONSTRUIR o sistema noutra VPS, nao como diario da captura. Preencher a partir do
-manifest + screenshots. Estrutura destilada dos blueprints reais (Clinicorp 10 secoes,
-Dietbox 12 secoes). Cortar/adicionar secoes conforme o dominio.
+manifest + screenshots. Estrutura destilada dos blueprints reais (SaaS odontologico 10 secoes,
+SaaS de nutricao 12 secoes). Cortar/adicionar secoes conforme o dominio.
 
 ---
 

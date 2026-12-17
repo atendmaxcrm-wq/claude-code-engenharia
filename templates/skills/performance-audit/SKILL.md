@@ -80,7 +80,7 @@ Usar quando: auditoria cobre todos os dominios (SQL + frontend + backend + anima
 ### Execucao
 
 ```
-TeamCreate: { team_name: "perf-audit", description: "Performance audit [projeto]" }
+Time: perf-audit (Performance audit [projeto]). Cada teammate = Agent com `name`; falam entre si por SendMessage (ver skill agent-teams)
 
 Wave 1 (todos paralelos — read-only, sem conflito):
 Todos os 4 auditores rodam simultaneamente.
@@ -92,7 +92,7 @@ Consolidacao: Lead merge todos relatorios em ranking unico:
 - MEDIO: melhoria recomendada
 - BAIXO: nice-to-have
 
-TeamDelete
+Encerrar: avisar o time por SendMessage e TaskStop em quem ainda estiver rodando
 ```
 
 ### Formato do Relatorio Final

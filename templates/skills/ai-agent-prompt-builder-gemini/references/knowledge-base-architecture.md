@@ -270,14 +270,14 @@ Para cada item identificável (unidade, produto, categoria) que possa ser referi
 3. **Conteúdo completo dentro do bloco** — o sub-bloco deve ser autossuficiente, sem depender que outros chunks venham junto
 
 ```markdown
-### Endereço: EXTREMO SUL (Restinga)
-Tags: endereço extremo sul, endereço restinga, horário restinga, telefone restinga, center kan, joão antônio silveira, restinga
-- **Endereço:** Estrada João Antônio Silveira, 1335 – 2º andar (Center Kan, Restinga)
+### Endereço: ZONA SUL (Vila Nova)
+Tags: endereço zona sul, endereço vila nova, horário vila nova, telefone vila nova, shopping central, avenida das flores, vila nova
+- **Endereço:** Avenida das Flores, 100, 2º andar (Shopping Central, Vila Nova)
 - **Horários:** Seg-Sex 05h30-23h | Sáb 08h-20h | Dom/Fer 09h-15h
-- **WhatsApp:** (51) 98146-0158
+- **WhatsApp:** (00) 90000-0000
 ```
 
-Agora a query "endereço Restinga" pesca esse bloco diretamente — `restinga` está nas Tags, e o conteúdo está completo no chunk.
+Agora a query "endereço Vila Nova" pesca esse bloco diretamente — `vila nova` está nas Tags, e o conteúdo está completo no chunk.
 
 ### Quando aplicar (sinais de risco)
 
@@ -294,23 +294,23 @@ Para cada sub-bloco, as Tags devem incluir:
 
 1. **Termos de query padrão** com o nome principal: `planos NOMEUNIDADE, valores NOMEUNIDADE, preço NOMEUNIDADE, mensalidade NOMEUNIDADE` (adapte ao domínio)
 2. **Todos os aliases conhecidos**: bairros, ruas, pontos de referência, apelidos, nomes de shopping
-3. **Variações morfológicas comuns**: singular/plural, com/sem acento, com/sem preposição (`av padre cacique` e `padre cacique`)
+3. **Variações morfológicas comuns**: singular/plural, com/sem acento, com/sem preposição (`av das flores` e `das flores`)
 4. **Termos contrastivos**: se o item é "valores especiais" ou "diferenciado", incluir essas palavras
 
 ```markdown
-### Grade: TERESÓPOLIS
-Tags: grade teresópolis, aulas teresópolis, horários teresópolis, bourbon teresópolis aulas, cel aparício 250 aulas
+### Grade: JARDIM
+Tags: grade jardim, aulas jardim, horários jardim, shopping jardim aulas, rua das acácias 250 aulas
 ```
 
 ### Atenção a colisões cruzadas
 
-Quando dois blocos compartilham aliases (ex: "Cidade Baixa" pode ser Venâncio OU República), use **disambiguators explícitos** dentro do bloco — uma frase curta deixando claro o que NÃO é:
+Quando dois blocos compartilham aliases (ex: "Cidade Baixa" pode ser Aires OU República), use **disambiguators explícitos** dentro do bloco — uma frase curta deixando claro o que NÃO é:
 
 ```markdown
 ### Ambiguidade: Cidade Baixa
-Tags: cidade baixa, bairro cidade baixa, qual unidade da cidade baixa, venâncio, república
+Tags: cidade baixa, bairro cidade baixa, qual unidade da cidade baixa, aires, república
 - O lead diz: "Cidade Baixa" / "bairro Cidade Baixa"
-- Pode ser: **Venâncio** (Av. Venâncio Aires) ou **República** (Rua da República)
+- Pode ser: **Aires** (Av. Aires) ou **República** (Rua da República)
 - ⚠️ Cidade Baixa NÃO inclui Centro/Andradas — Centro é outro bairro (Centro Histórico).
 ```
 

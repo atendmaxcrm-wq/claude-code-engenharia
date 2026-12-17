@@ -173,7 +173,7 @@ Template:
 > **Requirements:** [requirements.md](./requirements.md)
 > **Criado em:** YYYY-MM-DD
 > **Status:** draft | aprovado | implementado
-> **Proximo passo:** revisar com Gleidson, depois /spec-tasks <slug>
+> **Proximo passo:** revisar com o dono, depois /spec-tasks <slug>
 
 ## 1. Arquivos afetados
 **Criados:** ...

@@ -1,6 +1,6 @@
 # Arquitetura — Diagnostico Interativo com IA
 
-Referencia completa da arquitetura do projeto. Baseado no `makewl-diagnostico` em producao.
+Referencia completa da arquitetura do projeto. Baseado num projeto em producao.
 
 ---
 
@@ -508,32 +508,32 @@ O conteudo HTML aparece em tempo real via `dangerouslySetInnerHTML`, mas a pagin
 
 ---
 
-## Logo Component (MakewlLogo.tsx)
+## Logo Component (BrandLogo.tsx)
 
 ### Tamanhos:
 ```typescript
-const ASPECT_RATIO = 5.16; // 2528 / 490 (logo-makewl.png original)
+const ASPECT_RATIO = 5.16; // 2528 / 490 (logo.png original)
 const HEIGHTS = { sm: 24, md: 32, lg: 44 };
 const w = Math.round(h * ASPECT_RATIO);
 ```
 
-### Uso de next/image com priority flag. Arquivo: `/public/logo-makewl.png`
+### Uso de next/image com priority flag. Arquivo: `/public/logo.png`
 
 ---
 
-## Header Premium (MakewlHeader.tsx)
+## Header Premium (BrandHeader.tsx)
 
-Componente padrao de branding para todas as telas iniciais de formularios/diagnosticos Makewl.
+Componente padrao de branding para todas as telas iniciais de formularios/diagnosticos.
 
 ### Elementos:
-1. **Logo com linhas accent** — Logo `/logo-makewl.png` centralizado, com 2 linhas horizontais de 32px (h-px, accent, opacity 50%) de cada lado, gap-3
+1. **Logo com linhas accent** — Logo `/logo.png` centralizado, com 2 linhas horizontais de 32px (h-px, accent, opacity 50%) de cada lado, gap-3
 2. **Titulo com palavra-chave italica** — Texto light (300) + palavra-chave em `<em>` com font-family serif (Playfair Display Variable), italic, font-size 1.15em, cor accent-light
 3. **Subtitulo muted** — fontSize 13px, opacity 0.45, letterSpacing 0.08em, fontWeight 300
 4. **Ornamento divisor** — 2 linhas gradiente (60px cada, transparent→accent→transparent) + losango 5x5px accent rotacionado 45 graus no centro, opacity 60%
 
 ### Props:
 ```typescript
-interface MakewlHeaderProps {
+interface BrandHeaderProps {
   titlePrefix: string;    // "Descubra seu", "Diagnostico para"
   titleKeyword: string;   // "Arquetipo", "Clinicas" (em italico serif)
   subtitle: string;       // "15 perguntas · resultado personalizado com IA"
@@ -554,7 +554,7 @@ const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["lati
 ```
 
 ### Uso em paginas:
-- **Wizard (DiagnosticWizard)**: Usar logo simples (MakewlLogo) + subtitulo uppercase no header do quiz
-- **ProfessionalForm / Tela Inicial**: Usar MakewlHeader completo com titulo, keyword, subtitulo e ornamento
-- **LoadingAnalysis**: Usar MakewlLogo centralizado acima do pulsing orb
-- **ResultView**: Usar MakewlLogo tamanho "sm" no header
+- **Wizard (DiagnosticWizard)**: Usar logo simples (BrandLogo) + subtitulo uppercase no header do quiz
+- **ProfessionalForm / Tela Inicial**: Usar BrandHeader completo com titulo, keyword, subtitulo e ornamento
+- **LoadingAnalysis**: Usar BrandLogo centralizado acima do pulsing orb
+- **ResultView**: Usar BrandLogo tamanho "sm" no header

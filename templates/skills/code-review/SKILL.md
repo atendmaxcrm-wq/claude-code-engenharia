@@ -68,7 +68,7 @@ Usar quando: PR grande (10+ arquivos), mudanca cross-cutting, ou pre-deploy crit
 ### Execucao
 
 ```
-TeamCreate: { team_name: "code-review", description: "Review [escopo]" }
+Time: code-review (Review [escopo]). Cada teammate = Agent com `name`; falam entre si por SendMessage (ver skill agent-teams)
 
 Wave 1 (todos paralelos — read-only, sem conflito):
 Todos os 3 revisores rodam simultaneamente sobre os mesmos arquivos.
@@ -81,7 +81,7 @@ Consolidacao: Lead merge todos os findings:
 - Issues duplicados (encontrados por 2+ reviewers) = maior confianca
 - Issues unicos = verificar se sao validos
 
-TeamDelete
+Encerrar: avisar o time por SendMessage e TaskStop em quem ainda estiver rodando
 ```
 
 ### Formato do Veredicto

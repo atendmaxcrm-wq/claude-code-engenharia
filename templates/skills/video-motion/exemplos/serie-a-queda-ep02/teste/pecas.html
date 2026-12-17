@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:M;src:url(../assets/Montserrat.ttf);font-weight:100 900}
+html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../assets/tempos.js"></script>
+<script src="../lib/base.js"></script><script src="../lib/gente.js"></script><script src="../lib/mundo.js"></script><script src="../lib/ui.js"></script><script src="../lib/planos.js"></script><script src="../lib/queda.js"></script><script src="../lib/comuns.js"></script><script src="../defs.js"></script><script src="../pecas2.js"></script>
+<script src="testes.js"></script>
+<script>
+window.N = TESTES.length;
+window.render = function (k, t) { X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over'; X.setLineDash([]); HUDON = false; X.save(); TESTES[k](t, t, 4); X.restore(); ret(0, 0, 150, 60, 0, '#000'); texto('T' + k, 75, 32, 40, '#0f0'); };
+document.fonts.load('900 80px M').then(() => document.fonts.load('800 30px M')).then(() => { window.PRONTO = true; });
+</script></body></html>

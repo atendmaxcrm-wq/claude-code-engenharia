@@ -102,7 +102,7 @@ Padrões que entregam texto de IA em conversa de WhatsApp — cada um com a corr
 
 **Pegadinha de pipeline (não é prompt):** se o N8N splita o output da IA por frase/quebra de linha antes de enviar, um turno de 3 frases vira 5-6 bolhas no WhatsApp — multiplicando a sensação robótica mesmo com prompt certo. Cheque o nó de split antes de culpar o prompt.
 
-**Sobre "é robô?":** decisão de produto do cliente, não da skill. Se a diretriz for persona humana total (caso Iris), a regra vai nas invioláveis com instrução de naturalidade (sem negação defensiva). Se for transparência (recomendado em saúde/médico), o agente assume ser assistente virtual com leveza e redireciona — sem virar robótico por causa disso. Nos dois casos: **proíba o agente de se referir a si como "sistema", "programa" ou "máquina"** ao explicar limitações.
+**Sobre "é robô?":** decisão de produto do cliente, não da skill. Se a diretriz for persona humana total, a regra vai nas invioláveis com instrução de naturalidade (sem negação defensiva). Se for transparência (recomendado em saúde/médico), o agente assume ser assistente virtual com leveza e redireciona — sem virar robótico por causa disso. Nos dois casos: **proíba o agente de se referir a si como "sistema", "programa" ou "máquina"** ao explicar limitações.
 
 ---
 

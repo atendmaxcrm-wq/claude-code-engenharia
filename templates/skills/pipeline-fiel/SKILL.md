@@ -7,7 +7,7 @@ description: Pipeline completo e opinado para replicar um sistema em MOCKUPS fie
 
 > Skill do CCE (claude-code-engenharia). Portavel: os scripts gate.mjs/shot.mjs resolvem
 > playwright-core e chromium por env (PLAYWRIGHT_CORE, CHROME) ou pelo sibling capturar-logica-saas.
-> Nasceu no CRMAX 2 (Agenda + Onda 1 + back-fill de auditoria).
+> Validada num CRM real (Agenda + Onda 1 + back-fill de auditoria).
 
 Orquestrar uma onda (ou todas) do pipeline: $ARGUMENTS
 
@@ -19,15 +19,15 @@ sozinho.
 ## O que a skill RECEBE (inputs) - "precisa de blueprint?"
 - **REFERENCIA DE DESIGN (OBRIGATORIA):** um mockup/artefato CANONICO ja aprovado, que define a
   linguagem visual (o bloco de componentes + shell que cada modulo herda VERBATIM). **PODE ser um
-  output do `/replicar-sistema`.** Ex. CRMAX: `docs/mockups-aprovados/crmax2-agendamento.html`.
+  output do `/replicar-sistema`.** Ex.: `docs/mockups-aprovados/agendamento.html`.
 - **BLUEPRINT (OPCIONAL - define o MODO):** prints + docs de texto do sistema-fonte, a verdade de
-  fidelidade. Ex. CRMAX: `docs/inspiracao/ce-blueprint-*/screens` + `.../DOCS/blueprint/*.md`.
+  fidelidade. Ex.: `docs/inspiracao/ce-blueprint-*/screens` + `.../DOCS/blueprint/*.md`.
 - **Lista de modulos -> telas**, e a **pasta de saida** dos mockups (ex. `docs/mockups/`).
 - **CHECKLIST-MOCKUP.md** (definition-of-done) e **BACKLOG** por modulo (na pasta de saida).
 
 ### Dois modos (a resposta a "so preciso de blueprint?")
 - **MODO A - Replicar (COM blueprint):** existe um sistema-fonte. Constroi fiel + AUDITA fidelidade
-  (skill `auditar-fidelidade`) contra o blueprint. É o pipeline completo. (Foi o do CRMAX 2.)
+  (skill `auditar-fidelidade`) contra o blueprint. É o pipeline completo.
 - **MODO B - Estender padrao (SEM blueprint, so o artefato canonico):** nao ha fonte externa; o
   artefato canonico (ex. um `/replicar-sistema`) e o PADRAO. Nao existe "fonte" pra ser fiel, entao
   a auditoria DEGRADA para: consistencia vs o canonico + completude vs o CHECKLIST. Use quando o

@@ -1,54 +1,56 @@
 ---
 name: deploy
-description: Deploy completo (restart PM2 + verificacao). Use ao fazer deploy de mudancas.
+description: Deploy completo com verificacao e caminho de volta (Docker Swarm, Docker Compose ou PM2). Use ao fazer deploy de mudancas.
 ---
 
 ## Pre-requisitos (OBRIGATORIO)
 
-1. Ja testou as mudancas? Feature/fix DEVE ter sido testada antes
-2. Aprovacao do usuario: Deploy so com aprovacao explicita
+1. A mudanca ja foi testada.
+2. O usuario aprovou o deploy de forma explicita.
+3. Voce leu no CLAUDE.md: nome do servico, comando de health check e comando de logs. Faltou algum? Pergunte, nao chute.
 
 ## Passos
 
-### 1. Verificar estado atual
+### 1. Anotar como voltar ANTES de mexer
 ```bash
-pm2 status
-curl http://localhost:4001/health
+git log -1 --format=%h
+docker service inspect <servico> --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}'   # Swarm
+docker compose images                                                                   # Compose
+pm2 describe <app> | head -20                                                           # PM2
 ```
 
-### 2. Restart do servico
+### 2. Publicar (o que o projeto usar)
 ```bash
-pm2 restart monitor-server
+# Swarm: tag NOVA a cada build, com o hash do commit. Nunca reaproveitar tag.
+git status --short            # tem que estar limpo: build sem commit publica codigo que ninguem acha depois
+docker build -t <app>:$(git rev-parse --short HEAD) . && docker service update --image <app>:$(git rev-parse --short HEAD) <servico>
+# Compose
+docker compose up -d --build <servico>
+# PM2
+npm run build && pm2 restart <app>
 ```
 
-### 3. Verificar saude pos-restart
+### 3. Verificar
 ```bash
-# Aguardar 5 segundos para o servidor subir
-sleep 5
+<health check do CLAUDE.md>
+<comando de logs do CLAUDE.md>
+```
+- [ ] Health check responde 200
+- [ ] Logs sem erro de inicio
+- [ ] A versao NOVA esta no ar (nao so "o servico esta de pe")
+- [ ] O que mudou funciona no endereco real
+- [ ] Crons e filas continuam rodando
 
-# Health check
-curl http://localhost:4001/health
+Se algum passo falhar, NAO continue: volte e reporte o erro.
 
-# Verificar logs (sem erros)
-pm2 logs monitor-server --lines 20 --nostream
-
-# Status do blog
-curl http://localhost:4001/api/blog/status
+### Voltar
+```bash
+docker service update --image <imagem-anotada-no-passo-1> <servico>   # Swarm
+git checkout <commit-anotado> && docker compose up -d --build <servico>   # Compose
+git checkout <commit-anotado> && npm run build && pm2 restart <app>       # PM2
 ```
 
-### 4. Validacao
-- [ ] Health check retorna 200
-- [ ] Logs sem erros de startup
-- [ ] Crons registrados corretamente
-- [ ] Endpoints respondendo
-
-Se algum passo falhar, NAO continue. Reporte o erro.
-
-### Rollback (se necessario)
-```bash
-# Reverter ultimo commit
-git revert HEAD
-
-# Restart com codigo anterior
-pm2 restart monitor-server
-```
+## Armadilhas
+- Variavel de ambiente nova no Swarm: `docker service update --env-add NOME=valor`; trocar so a imagem nao a inclui.
+- Rotina de `docker image prune -a` apaga a tag que nenhum container usa: guarde a imagem de volta ate confirmar a nova.
+- Build pesado divide CPU com o que esta no ar: em horario de uso, avise antes e rode com `nice`.

@@ -1,6 +1,6 @@
 ---
 name: capturar-logica-saas
-description: Captura a LOGICA e a UX de um SaaS de referencia (sistema logado, atras de credenciais) e produz um BLUEPRINT navegavel - "como funciona" tela a tela, campos, fluxos e modelagem de entidades sugerida - para reconstruir um sistema proprio em OUTRA maquina/VPS. Metodo validado no Clinicorp (odonto) e no Dietbox (nutri). Faz login robusto (inclui 2FA por email resolvido de forma automatica via IMAP), navega READ-ONLY com um browser vivo dirigido por comandos, fotografa cada tela e extrai a estrutura DOM (headings/abas/botoes/labels/campos), sanitiza PII e empacota tudo num zip pronto pra levar. Comeca SEMPRE por uma fase de PRE-VERIFICACOES (acesso, ambiente, 2FA/acesso ao email, permissao, privacidade) antes de tocar o sistema. Use quando o usuario disser "captura a logica do <sistema>", "faz o blueprint desse SaaS", "quero entender como funciona o <sistema> pra reconstruir", "igual fizemos no Clinicorp/Dietbox", "clona a logica desse sistema", "mapeia as telas/fluxos desse painel logado". NAO e replicar-sistema (imagem/video -> a CARA) nem clonar-site (URL publica -> site de marketing); aqui a entrada e um SISTEMA LOGADO de terceiro e a saida e um BLUEPRINT da logica/UX. Extrair os DADOS reais do cliente e um metodo IRMAO (ver secao "Quando tambem precisar dos dados"), nao esta skill.
+description: Captura a LOGICA e a UX de um SaaS de referencia (sistema logado, atras de credenciais) e produz um BLUEPRINT navegavel - "como funciona" tela a tela, campos, fluxos e modelagem de entidades sugerida - para reconstruir um sistema proprio em OUTRA maquina/VPS. Metodo validado no SaaS odontologico (odonto) e no SaaS de nutricao (nutri). Faz login robusto (inclui 2FA por email resolvido de forma automatica via IMAP), navega READ-ONLY com um browser vivo dirigido por comandos, fotografa cada tela e extrai a estrutura DOM (headings/abas/botoes/labels/campos), sanitiza PII e empacota tudo num zip pronto pra levar. Comeca SEMPRE por uma fase de PRE-VERIFICACOES (acesso, ambiente, 2FA/acesso ao email, permissao, privacidade) antes de tocar o sistema. Use quando o usuario disser "captura a logica do <sistema>", "faz o blueprint desse SaaS", "quero entender como funciona o <sistema> pra reconstruir", "igual fizemos no SaaS odontologico/SaaS de nutricao", "clona a logica desse sistema", "mapeia as telas/fluxos desse painel logado". NAO e replicar-sistema (imagem/video -> a CARA) nem clonar-site (URL publica -> site de marketing); aqui a entrada e um SISTEMA LOGADO de terceiro e a saida e um BLUEPRINT da logica/UX. Extrair os DADOS reais do cliente e um metodo IRMAO (ver secao "Quando tambem precisar dos dados"), nao esta skill.
 ---
 
 # Capturar a logica/UX de um SaaS (blueprint pra reconstruir)
@@ -10,8 +10,8 @@ entrega um BLUEPRINT que viaja pra outra VPS, onde o BUILD acontece de fato. Nao
 visual (isso e `replicar-sistema`) nem um site publico (isso e `clonar-site`): aqui a
 entrada e um SaaS de terceiro atras de login e a saida e o "manual de funcionamento".
 
-Casos que validaram o metodo: Clinicorp (gestao odontologica, login com 2FA por email +
-sessao que morre em reload) e Dietbox (gestao pra nutri, Azure B2C sem 2FA + JWT que
+Casos que validaram o metodo: SaaS odontologico (gestao odontologica, login com 2FA por email +
+sessao que morre em reload) e SaaS de nutricao (gestao pra nutri, Azure B2C sem 2FA + JWT que
 sobrevive). Os dois cobrem as duas ramificacoes de autenticacao que este metodo trata.
 
 ```
@@ -42,7 +42,7 @@ cada uma esta em `references/pre-flight.md`; o resumo:
    ambiente, nunca hardcode no script nem no repo.
 
 3. **Ambiente tecnico.** Verificar que da pra rodar a captura nesta maquina:
-   - Node + `playwright-core` (reusar `/root/my-zap/node_modules/playwright-core` se existir).
+   - Node + `playwright-core` (`npm i playwright-core` na pasta da skill, ou aponte `CAP_PW`).
    - Chromium do Playwright (`~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome`).
    - `python3` com `imaplib` (stdlib) SE for usar o watcher de 2FA.
    Comando de sondagem em `references/pre-flight.md`. Se faltar, instalar/apontar antes.
@@ -52,10 +52,10 @@ cada uma esta em `references/pre-flight.md`; o resumo:
    destas tres vias (cascata, ver `references/2fa-email.md`):
    - **(A) IMAP watcher automatico** (preferido): usuario da as credenciais da caixa que
      RECEBE o codigo (host/porta/user/senha IMAP). O `code-watcher.py` le o codigo sozinho
-     e o login fica 100% automatico. Foi assim no Clinicorp (Hostinger IMAP).
+     e o login fica 100% automatico. Foi assim no SaaS odontologico (Hostinger IMAP).
    - **(B) Email conectado ao Claude** (Gmail MCP): se a caixa que recebe o codigo for a
      conta conectada, ler o codigo pela tool de email. ATENCAO: confirmar que e a MESMA
-     caixa que recebe o codigo (no Clinicorp o Gmail conectado NAO era o destinatario).
+     caixa que recebe o codigo (no SaaS odontologico o Gmail conectado NAO era o destinatario).
    - **(C) Relay manual** (fallback): o script pede e o usuario COLA o codigo. Funciona pra
      2FA por SMS ou app autenticador, onde nao ha como automatizar.
    Decidir a via AQUI, na Fase 0, e ja coletar o que ela exige. 2FA descoberto so na hora
@@ -67,7 +67,7 @@ cada uma esta em `references/pre-flight.md`; o resumo:
    padrao NAO; so com pedido explicito, num `ACESSO.md` avisado como sensivel).
 
 6. **Workspace.** Definir a pasta de trabalho FORA de qualquer repo versionado (ex.:
-   `/root/<slug>-blueprint/`). Nunca dentro de um repo git publico (vazaria screenshots
+   `$HOME/<slug>-blueprint/`). Nunca dentro de um repo git publico (vazaria screenshots
    com PII e credenciais).
 
 Saida da Fase 0: um pequeno resumo escrito ("vou capturar o sistema X, conta Y, 2FA por
@@ -85,9 +85,9 @@ manual) pra responder:
    os campos que achou e se caiu numa tela de 2FA.
 
 2. **A sessao sobrevive a um reload?** Isto muda TUDO:
-   - **Sobrevive** (auth por cookie JWT persistente, ex.: Dietbox): da pra navegar por
+   - **Sobrevive** (auth por cookie JWT persistente, ex.: SaaS de nutricao): da pra navegar por
      `goto` em rotas reais, reusar `storageState`, e a captura fica trivial.
-   - **NAO sobrevive** (token em memoria/sessionStorage, ex.: Clinicorp): login + captura
+   - **NAO sobrevive** (token em memoria/sessionStorage, ex.: SaaS odontologico): login + captura
      no MESMO processo, navegar SO por clique, browser vivo. `goto`/reload pos-login volta
      pra tela de login e perde a sessao.
 
@@ -125,7 +125,7 @@ Como rodar (o motor fica em background porque o browser vive ~45min):
 
 ```bash
 # 1) subir o motor (background). Ele loga, abre a home e espera comandos.
-CAP_ROOT=/root/<slug>-blueprint \
+CAP_ROOT=$HOME/<slug>-blueprint \
 CAP_LOGIN_URL='https://.../login' CAP_ORIGIN='https://...' \
 CAP_USER="$USUARIO" CAP_PASS="$SENHA" \
 CAP_2FA=email CAP_SESSION_SURVIVES_RELOAD=0 \
@@ -133,7 +133,7 @@ node scripts/run.mjs        # rodar com run_in_background=true
 
 # 2) SE 2FA por email via IMAP: subir o watcher junto (background)
 CAP_MAIL_HOST=imap.hostinger.com CAP_MAIL_USER=... CAP_MAIL_PASS=... \
-CAP_ROOT=/root/<slug>-blueprint python3 scripts/code-watcher.py
+CAP_ROOT=$HOME/<slug>-blueprint python3 scripts/code-watcher.py
 
 # 3) dirigir a captura (foreground, em LOTES curtos - ver gotcha do timeout)
 node scripts/driver.mjs comandos.txt
@@ -197,7 +197,7 @@ Esta skill captura a FORMA (logica/UX). Se o objetivo tambem for migrar o CONTEU
 cliente (a base de clientes, historico, biblioteca), isso e um metodo IRMAO: mapear os
 endpoints da API que o proprio front chama (a aba de network do browser vivo ja loga em
 `_recon/net-calls-app.json`) e extrair via chamadas autenticadas, com um dicionario de
-campos e UNIDADES provadas por censo. Foi o que se fez com a base do Dietbox (1524
+campos e UNIDADES provadas por censo. Foi o que se fez com a base do SaaS de nutricao (1524
 pacientes). Avisar o usuario que e um segundo esforco e tratar separado. As duas entregas
 se complementam: esta da a forma, aquela da o conteudo.
 
@@ -228,4 +228,4 @@ se complementam: esta da a forma, aquela da o conteudo.
 - PT-BR com acentuacao correta; sem travessao (em-dash).
 - Scripts sao TEMPLATES: parametrizados por env, com defaults que cobrem B2C e formularios
   comuns. Ajustar os seletores (`CAP_*_SEL`) ao sistema-alvo depois do recon.
-- Caso-exemplo completo: Clinicorp (2FA email + nav por clique) e Dietbox (B2C + goto).
+- Caso-exemplo completo: SaaS odontologico (2FA email + nav por clique) e SaaS de nutricao (B2C + goto).

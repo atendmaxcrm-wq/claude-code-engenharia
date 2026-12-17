@@ -85,9 +85,9 @@ async function injectFromPgvector() {
     ORDER BY created_at DESC LIMIT 3
   `);
 
+  const prox = proximosDoProgresso();
+  if (prox.length) { output.push('### Pendencias (progresso.md)'); output.push(...prox); output.push(''); }
   if (gotchas.rows.length > 0) {
-    const prox = proximosDoProgresso();
-    if (prox.length) { output.push('### Pendencias (progresso.md)'); output.push(...prox); output.push(''); }
     output.push('### Armadilhas Criticas');
     gotchas.rows.forEach(g => {
       output.push(`- **${g.title}**: ${g.content.substring(0, 120)}`);

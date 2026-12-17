@@ -3,9 +3,9 @@
 // READ-ONLY: so navega e fotografa. NUNCA cria/edita/salva/envia nada na conta.
 //
 // Funde os dois casos reais:
-//  - Clinicorp: 2FA por email (codigo via flag+_code.txt) + sessao que MORRE em reload
+//  - SaaS odontologico: 2FA por email (codigo via flag+_code.txt) + sessao que MORRE em reload
 //               (navegar so por clique; login+captura no mesmo processo).
-//  - Dietbox:   Azure B2C sem 2FA + cookie JWT que SOBREVIVE a reload (pode navegar por goto).
+//  - SaaS de nutricao:   Azure B2C sem 2FA + cookie JWT que SOBREVIVE a reload (pode navegar por goto).
 //
 // Tudo por variaveis de ambiente (nenhuma URL/seletor hardcoded). Defaults cobrem
 // Azure B2C e formularios comuns. Ajustar os CAP_*_SEL ao alvo depois do recon.
@@ -27,10 +27,10 @@
 //   CAP_ALIVE_MIN               minutos de browser vivo (default 45).
 //   CAP_UA                      user-agent (default Chrome desktop real).
 //   CAP_CHROME                  caminho do chrome (default: acha o chromium-* do playwright).
-//   CAP_PW                      caminho do playwright-core (default: /root/my-zap/node_modules/playwright-core/index.js).
+//   CAP_PW                      caminho do playwright-core (default: o playwright-core instalado na pasta da skill).
 // ============================================================================
 import fs from 'node:fs';
-const PW = process.env.CAP_PW || '/root/my-zap/node_modules/playwright-core/index.js';
+const PW = process.env.CAP_PW || 'playwright-core';
 const _pw = await import(PW);
 const chromium = _pw.chromium ?? _pw.default?.chromium ?? _pw.default;
 

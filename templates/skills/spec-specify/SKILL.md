@@ -29,7 +29,7 @@ NAO usar:
 
 Antes de comecar, o Claude DEVE:
 1. Confirmar o **slug da feature** com o usuario (kebab-case, ex: `agendamento-whatsapp`, `alerta-monitor-down`)
-2. Validar que `/root/teste-aios/specs/<slug>/` nao existe — se existir, perguntar se e pra editar a spec existente ou criar nova versao
+2. Validar que `specs/<slug>/` nao existe — se existir, perguntar se e pra editar a spec existente ou criar nova versao
 3. Ler `memoria/sistema/database-schema.md`, `memoria/sistema/api-endpoints.md` e `memoria/progresso.md` pra ter contexto do que ja existe
 
 ## Workflow
@@ -101,7 +101,7 @@ Template do arquivo:
 
 > **Slug:** <slug>
 > **Criado em:** YYYY-MM-DD
-> **Autor:** Gleidson (AI Engineer)
+> **Autor:** <nome>
 > **Status:** draft | aprovado | implementado
 > **Proximo passo:** /spec-plan <slug>
 

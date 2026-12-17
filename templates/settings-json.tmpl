@@ -13,7 +13,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/contextual-memory.js",
+            "command": "node \"{{target_dir}}/.claude/hooks/contextual-memory.js\"",
             "timeout": 5
           }
         ]
@@ -22,17 +22,32 @@
     "PreToolUse": [
       {
         "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": ".claude/hooks/block-destructive.sh" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"{{target_dir}}/.claude/hooks/block-destructive.js\""
+          }
+        ]
       },
       {
         "matcher": "Edit|Write",
-        "hooks": [{ "type": "command", "command": "node .claude/hooks/safari-guard.js" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"{{target_dir}}/.claude/hooks/safari-guard.js\""
+          }
+        ]
       }
     ],
     "SessionStart": [
       {
-        "matcher": "compact",
-        "hooks": [{ "type": "command", "command": "node .claude/hooks/reinject-memory.js" }]
+        "matcher": "compact|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"{{target_dir}}/.claude/hooks/reinject-memory.js\""
+          }
+        ]
       }
     ]
   }
