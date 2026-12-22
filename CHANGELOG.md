@@ -1,5 +1,13 @@
 # Mudanças
 
+## 2.1.0 (22/12/2026)
+
+Estúdio de vídeo.
+
+**Novo**
+- Skill `filme-no-ritmo`: filme de lançamento em motion em que a imagem obedece à música (fundo líquido, mascote, telas reais, palavra gigante no drop), em 16:9 e 9:16. Vem com motor, mapa da música, medidores de leitura e de casamento com o som, um filme-exemplo completo e `testar.sh`, que prova a máquina em 1 minuto.
+- Teto de CPU e memória para render com navegador (`motor/cap.sh`), que evita derrubar os serviços da VPS.
+
 ## 2.0.1 (17/12/2026)
 
 - Memória: a busca por significado olhava só parte do índice e perdia cerca de 4% dos resultados certos. Agora olha tudo (migration 009).

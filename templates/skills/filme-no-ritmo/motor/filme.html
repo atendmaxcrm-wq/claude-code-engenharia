@@ -1,0 +1,14 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>filme</title>
+<style>@font-face{font-family:Jak;src:url(../assets/fontes/PlusJakartaSans.woff2);font-weight:200 800}@font-face{font-family:Anton;src:url(../assets/fontes/Anton.ttf)}
+html,body{margin:0;background:#000}#cv{display:none}#acc{display:block;max-width:100vw;max-height:100vh}</style>
+<canvas id="cv"></canvas><canvas id="acc"></canvas>
+<script src="../marca.js"></script><script src="../tempos.js"></script><script src="../musica.js"></script><script src="nucleo.js"></script><script src="../cenas1.js"></script><script src="../cenas2.js"></script>
+<script>
+function cena(b){ relogio(b); base(b); gChave=null; CENAS.find(([ate])=>b<ate)[1](b); }
+// borrão de movimento de câmera: soma N subquadros com o obturador 80% aberto. Na pausa de leitura bastam 3.
+const OBT=.8/T.fps, subs=b=>(U(b+.02)-U(b-.02))>.16?3:T.rapido.some(([a,z])=>b>=a-.05&&b<=z)?16:3;
+window.render=(t,n=0)=>{ n=n||subs(inv(t/UU)); for(let i=0;i<n;i++){ c.save(); cena(inv((t+OBT*i/n)/UU)); c.restore(); ca.setTransform(1,0,0,1,0,0); ca.globalAlpha=1/(i+1); ca.globalCompositeOperation="source-over"; ca.drawImage(cv,0,0);} ca.globalAlpha=1; grao(Math.round(t*T.fps)); };
+window.seg=b=>U(b)*UU;
+window.quadro=(t,n,q=.94)=>{ window.render(t,n); return acc.toDataURL("image/jpeg",q).slice(23); };
+window.PRONTO=Promise.all([carrega(Object.fromEntries(Object.entries(MARCA.imagens).map(([k,[u,w,h]])=>[k,[u&&"../"+u,w,h]]))),document.fonts.load("500 40px Jak","Olá ção"),document.fonts.load("400 40px Anton","CLIC")]).then(()=>{medC.clear();if(Q.get("t"))render(+Q.get("t"))});
+</script></html>

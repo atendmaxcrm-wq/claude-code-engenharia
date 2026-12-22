@@ -1,4 +1,4 @@
-# Skills do CCE (60)
+# Skills do CCE (61)
 
 Gerado por `node scripts/gerar-docs.js`. Não edite à mão.
 
@@ -27,6 +27,7 @@ Gerado por `node scripts/gerar-docs.js`. Não edite à mão.
 | `design-system` | Padroes visuais do projeto. |
 | `entrega-verificada` | Ciclo de entrega verificada — monta uma SPEC com todo o plano, executa em ETAPAS, testa cada etapa em CÓDIGO e apertando os botões (headless ou o dono), e só avança quando a etapa está aprovada. |
 | `extrair-design-imagem` | Extrai um design system completo (cores com hex + papel, tipografia hierarquica, tokens, combos de contraste, decisoes notaveis) a partir de uma IMAGEM de referencia (screenshot, mockup, print de UI). |
+| `filme-no-ritmo` | Filme de lançamento em motion (30 a 90 s, 16:9 e 9:16) em que a IMAGEM OBEDECE À MÚSICA. |
 | `frontend-design` | Design UI excepcional, nao-generico. |
 | `gsap-animations` | Implementa animacoes avancadas com GSAP (100% gratuito) e AnimeJS. |
 | `interaction-patterns` | Como as coisas se movem. |
