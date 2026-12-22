@@ -16,7 +16,7 @@ sem = lambda *a: np.random.default_rng(zlib.crc32(repr(a).encode()))
 # ================================================================ formas: cada uma devolve pontos (n, 3) e brilho (n,)
 class Nuvem:
     def __init__(s, p, b=None, cor=None):
-        s.p = np.asarray(p, np.float32); n = len(s.p); s.b = np.ones(n, np.float32) if b is None else np.broadcast_to(np.asarray(b, np.float32), (n,)).copy(); s.cor = None if cor is None else np.broadcast_to(np.asarray(cor, np.float32), (n, 3)).copy()
+        s.p = np.asarray(p, np.float32); n = len(s.p); s.b = np.ones(n, np.float32) if b is None else np.broadcast_to(np.asarray(b, np.float32), (n,)).copy(); s.cor = None if cor is None else np.broadcast_to(np.asarray(cor, np.float32), (n, 3)).copy(); s.oco = np.zeros(n, np.float32)      # oco = 1: some quando está do outro lado (globo)
 
     def move(s, x=0, y=0, z=0): s.p = s.p + np.float32([x, y, z]); return s
 
@@ -29,13 +29,13 @@ class Nuvem:
 
 
 def junta(*L):                                         # junta formas; cada uma leva a sua parte dos pontos
-    cor = None if all(q.cor is None for q in L) else np.concatenate([q.cor if q.cor is not None else np.ones((len(q.p), 3), np.float32) for q in L]); return Nuvem(np.concatenate([q.p for q in L]), np.concatenate([q.b for q in L]), cor)
+    cor = None if all(q.cor is None for q in L) else np.concatenate([q.cor if q.cor is not None else np.ones((len(q.p), 3), np.float32) for q in L]); r = Nuvem(np.concatenate([q.p for q in L]), np.concatenate([q.b for q in L]), cor); r.oco = np.concatenate([q.oco for q in L]); return r
 
 
 def _mascara(m, n, larg, prof, sm, borda=.35):
     """espalha n pontos numa máscara: a maior parte em malha fina, o resto no contorno, que é o que dá nitidez"""
     y, x = np.nonzero(m > 110); k = np.pad(m > 110, 1); e = (m > 110) & ~(k[:-2, 1:-1] & k[2:, 1:-1] & k[1:-1, :-2] & k[1:-1, 2:]); ye, xe = np.nonzero(e); r = sem("m", sm); ne = int(n * borda); i, j = r.integers(0, len(x), n - ne), r.integers(0, len(xe), ne); passo = max(2, int(np.sqrt(len(x) / max(1, n - ne)) + .5))
-    X = np.r_[x[i] // passo * passo + r.uniform(-.25, .25, n - ne) * passo, xe[j] + r.uniform(-.5, .5, ne)]; Y = np.r_[y[i] // passo * passo + r.uniform(-.25, .25, n - ne) * passo, ye[j] + r.uniform(-.5, .5, ne)]; h, w = m.shape; e_ = larg / w; return Nuvem(np.stack([(X - w / 2) * e_, (h / 2 - Y) * e_, r.uniform(-prof, prof, n)], 1), np.r_[np.full(n - ne, .75), np.full(ne, 1.25)])
+    X = np.r_[x[i] // passo * passo + r.uniform(-.25, .25, n - ne) * passo, xe[j] + r.uniform(-.5, .5, ne)]; Y = np.r_[y[i] // passo * passo + r.uniform(-.25, .25, n - ne) * passo, ye[j] + r.uniform(-.5, .5, ne)]; h, w = m.shape; e_ = larg / w; return Nuvem(np.stack([(X - w / 2) * e_, (h / 2 - Y) * e_, r.uniform(-prof, prof, n)], 1), np.r_[np.full(n - ne, .42), np.full(ne, .95)])
 
 
 def texto(s, largura=6., prof=.05, fonte="Anton.ttf", n=None, espaco=0):
@@ -53,7 +53,7 @@ def imagem(arq, largura=5., prof=.05, n=None, contorno=.35):
 
 def globo(r=2., terra=.86, n=None):
     n = n or N; g = sem("globo"); m = np.asarray(Image.open(f"{AQUI}/dados/terra.png").convert("L")); h, w = m.shape; k = np.arange(n * 5); la = np.arcsin(1 - 2 * (k + .5) / len(k)); lo = (k * 2.399963) % (2 * np.pi) - np.pi; t = m[np.minimum(h - 1, ((np.pi / 2 - la) / np.pi * h).astype(int)), np.minimum(w - 1, ((lo + np.pi) / (2 * np.pi) * w).astype(int))] > 0
-    i = np.r_[g.choice(np.nonzero(t)[0], int(n * terra)), g.choice(np.nonzero(~t)[0], n - int(n * terra))]; la, lo = la[i], lo[i]; return Nuvem(np.stack([np.cos(la) * np.sin(lo), np.sin(la), np.cos(la) * np.cos(lo)], 1) * r, np.r_[np.full(int(n * terra), 1.), np.full(n - int(n * terra), .22)])
+    i = np.r_[g.choice(np.nonzero(t)[0], int(n * terra)), g.choice(np.nonzero(~t)[0], n - int(n * terra))]; la, lo = la[i], lo[i]; q = Nuvem(np.stack([np.cos(la) * np.sin(lo), np.sin(la), np.cos(la) * np.cos(lo)], 1) * r, np.r_[np.full(int(n * terra), 1.), np.full(n - int(n * terra), .30)]); q.oco[:] = 1; return q
 
 
 def ponto_no_globo(lat, lon, r=2.): la, lo = np.radians([lat, lon]); return np.float32([np.cos(la) * np.sin(lo), np.sin(la), np.cos(la) * np.cos(lo)]) * r
@@ -111,7 +111,7 @@ liso = lambda p: p * p * p * (p * (p * 6 - 15) + 10)
 
 
 def iguala(q, n, chave):                               # todo mundo com n pontos, em ordem que faz a passagem parecer um corpo só
-    g = sem("ig", chave); i = g.permutation(len(q.p))[:n] if len(q.p) >= n else np.r_[np.arange(len(q.p)), g.integers(0, len(q.p), n - len(q.p))]; p = q.p[i]; o = np.lexsort((p[:, 1] + g.normal(0, .25, n), np.round(p[:, 0] * 2.2 + g.normal(0, .35, n)))); i = i[o]; rep = len(q.p) / n if len(q.p) < n else 1.; return q.p[i], q.b[i] * rep, (q.cor[i] if q.cor is not None else np.ones((n, 3), np.float32))
+    g = sem("ig", chave); i = g.permutation(len(q.p))[:n] if len(q.p) >= n else np.r_[np.arange(len(q.p)), g.integers(0, len(q.p), n - len(q.p))]; p = q.p[i]; o = np.lexsort((p[:, 1] + g.normal(0, .25, n), np.round(p[:, 0] * 2.2 + g.normal(0, .35, n)))); i = i[o]; rep = len(q.p) / n if len(q.p) < n else 1.; return q.p[i], q.b[i] * rep, (q.cor[i] if q.cor is not None else np.ones((n, 3), np.float32)), q.oco[i]
 
 
 def vento(p, t, k=1.): x, y, z = p[:, 0] * k, p[:, 1] * k, p[:, 2] * k; return np.stack([np.sin(y * 1.7 + t) + np.cos(z * 1.3 - t * .7), np.sin(z * 1.6 + t * .9) + np.cos(x * 1.4 + t * .5), np.sin(x * 1.5 - t * .6) + np.cos(y * 1.2 + t)], 1).astype(np.float32)
@@ -123,9 +123,9 @@ class Filme:
         s.F = [dict(t=f[0], jeito=(f[2] if len(f) > 2 else "vento"), dur=(f[3] if len(f) > 3 else 1.6), q=iguala(f[1], s.n, k)) for k, f in enumerate(s.g["FORMAS"])]; r = sem("fase"); s.at = r.random(s.n).astype(np.float32); s.r3 = r.standard_normal((s.n, 3)).astype(np.float32); s.K = None
 
     def nuvem(s, t):
-        k = max([i for i, f in enumerate(s.F) if f["t"] <= t] or [0]); f = s.F[k]; p, b, c = f["q"]; viva = s.g.get("VIVA"); mex = lambda q, i: viva(q, t, i) if viva else q; p = mex(p, k)
+        k = max([i for i, f in enumerate(s.F) if f["t"] <= t] or [0]); f = s.F[k]; p, b, c, o = f["q"]; viva = s.g.get("VIVA"); mex = lambda q, i: viva(q, t, i) if viva else q; p = mex(p, k)
         if k and t < f["t"] + f["dur"]:
-            p0, b0, c0 = s.F[k - 1]["q"]; p0 = mex(p0, k - 1); u = (t - f["t"]) / f["dur"]; j = f["jeito"]
+            p0, b0, c0, o0 = s.F[k - 1]["q"]; p0 = mex(p0, k - 1); u = (t - f["t"]) / f["dur"]; j = f["jeito"]
             if j == "varre": x = p[:, 0]; atraso = (x - x.min()) / (np.ptp(x) + 1e-6) * .55 + s.at * .08
             elif j == "explode": atraso = s.at * .22
             elif j == "chuva": atraso = (1 - (p[:, 1] - p[:, 1].min()) / (np.ptp(p[:, 1]) + 1e-6)) * .45 + s.at * .15
@@ -134,8 +134,8 @@ class Filme:
             if j == "explode": q = q + m * (s.r3 * 1.1 + q * .35)
             elif j == "chuva": q = q + m * (np.float32([0, 1.5, 0]) + s.r3 * .12)
             else: q = q + m * (vento(q, t * 1.2, .8) * .42 + s.r3 * .10)
-            return q, b0 * (1 - e[:, 0]) + b * e[:, 0], c0 * (1 - e) + c * e
-        return p, b, c
+            return q, b0 * (1 - e[:, 0]) + b * e[:, 0], c0 * (1 - e) + c * e, o0 * (1 - e[:, 0]) ** 3 + o * e[:, 0] ** 3
+        return p, b, c, o
 
     def camera(s, t):
         C = s.g["CAMERA"]; T = np.array([q[0] for q in C]); fv = lambda q: q[3] if len(q) > 3 else 38
@@ -146,8 +146,8 @@ class Filme:
         """soma cada ponto como luz em três telas (nítida, meio foco, fora de foco), espalha o brilho e revela como filme"""
         G = s.K[min(len(s.K) - 1, int(t * 60))] if s.K is not None else (0, 0, 0); esc = min(W, H) / 1080; T = [np.zeros((H, W, 3), np.float32), np.zeros((H // 2, W // 2, 3), np.float32), np.zeros((H // 6, W // 6, 3), np.float32)]
         for i in range(sub):
-            tt = t + i / sub * .7 / fps; p, b, c = s.nuvem(tt); cam, al, fov = s.camera(tt); cam = al + (cam - al) * (1 - .018 * G[0]); f = al - cam; dist = np.linalg.norm(f); f = f / dist; d = np.cross(f, [0, 1, 0]); d /= np.linalg.norm(d); u = np.cross(d, f); v = p - cam; z = v @ f; ok = z > .15; k = min(W, H) / 2 / np.tan(np.radians(fov / 2)) * (1 if W >= H else .92); z = np.where(ok, z, 1); X = W / 2 + v @ d / z * k; Y = H / 2 - v @ u / z * k
-            foco = s.g.get("FOCO", dist); coc = np.abs(1 / z - 1 / foco) * k * .035 * s.g.get("ABERTURA", 1.); pis = 1 + .28 * np.sin(tt * (3 + 5 * s.at) + s.at * 40); w = b * pis * (foco / z) ** 1.35 * (1 + .55 * G[0]) * 90000 / s.n * esc ** 2; w = np.where(ok, np.minimum(w, 9), 0); m1 = np.clip((coc - .7 * esc) / (1.6 * esc), 0, 1); m2 = np.clip((coc - 3.5 * esc) / (5 * esc), 0, 1)
+            tt = t + i / sub * .7 / fps; p, b, c, o = s.nuvem(tt); cam, al, fov = s.camera(tt); cam = al + (cam - al) * (1 - .018 * G[0]); f = al - cam; dist = np.linalg.norm(f); f = f / dist; d = np.cross(f, [0, 1, 0]); d /= np.linalg.norm(d); u = np.cross(d, f); v = p - cam; z = v @ f; ok = z > .15; k = min(W, H) / 2 / np.tan(np.radians(fov / 2)) * (1 if W >= H else .92); z = np.where(ok, z, 1); X = W / 2 + v @ d / z * k; Y = H / 2 - v @ u / z * k
+            foco = s.g.get("FOCO", dist); coc = np.abs(1 / z - 1 / foco) * k * .035 * s.g.get("ABERTURA", 1.); pis = 1 + .28 * np.sin(tt * (3 + 5 * s.at) + s.at * 40); w = b * pis * (foco / z) ** 1.35 * (1 + .55 * G[0]) * 90000 / s.n * esc ** 2; w = w * (1 - o * .95 * ((p * v).sum(1) > 0)); w = np.where(ok, np.minimum(w, 9), 0); m1 = np.clip((coc - .7 * esc) / (1.6 * esc), 0, 1); m2 = np.clip((coc - 3.5 * esc) / (5 * esc), 0, 1)
             for A, r, peso in ((T[0], 1, w * (1 - m1)), (T[1], 2, w * m1 * (1 - m2)), (T[2], 6, w * m2)):
                 h, l = A.shape[:2]; x, y = X / r - .5, Y / r - .5; i0, j0 = np.floor(x).astype(np.int64), np.floor(y).astype(np.int64); fx, fy = x - i0, y - j0; dentro = (i0 >= 0) & (i0 < l - 1) & (j0 >= 0) & (j0 < h - 1) & (peso > 1e-5)
                 if not dentro.any(): continue
@@ -156,7 +156,7 @@ class Filme:
                     ix = (j1 + e) * l + i1 + a
                     for ch in range(3): A[..., ch] += np.bincount(ix, q * g * cc[:, ch], h * l).reshape(h, l).astype(np.float32)
         bl = lambda a, sg: np.stack([gaussian_filter(a[..., k], sg) for k in range(3)], -1); up = lambda a: np.stack([np.asarray(Image.fromarray(a[..., k]).resize((W, H), Image.BICUBIC)) for k in range(3)], -1); red = lambda a, n: a[:a.shape[0] // n * n, :a.shape[1] // n * n].reshape(a.shape[0] // n, n, a.shape[1] // n, n, 3).mean((1, 3))
-        I = bl(T[0], .62 * esc) * 1.15 + up(bl(T[1], 1.1 * esc)) * .30 + up(bl(T[2], 1.3 * esc)) * .035; q = red(I, 4); q16 = red(q, 4); I = I + up(bl(q, 2.2 * esc)) * .55 + up(bl(q16, 2.4 * esc)) * .75 + up(bl(q16, 7 * esc)) * (.5 + .8 * G[0]); I = I / esc ** 2 * s.cor * s.g.get("BRILHO", 1.) * .55
+        I = bl(T[0], .62 * esc) * 1.15 + up(bl(T[1], 1.1 * esc)) * .30 + up(bl(T[2], 1.3 * esc)) * .035; q = red(I, 4); q16 = red(q, 4); I = I + up(bl(q, 2.2 * esc)) * .55 + up(bl(q16, 2.4 * esc)) * .75 + up(bl(q16, 7 * esc)) * (.5 + .8 * G[0]); I = np.maximum(I, 0) * s.cor * s.g.get("BRILHO", 1.) * 2.1
         y, x = np.mgrid[0:H:8, 0:W:8]; vg = np.asarray(Image.fromarray((1 - .42 * (((x / W - .5) * 1.7) ** 2 + ((y / H - .5) * 1.7) ** 2)).clip(.2, 1).astype(np.float32)).resize((W, H), Image.BILINEAR))[..., None]; fim = max(0, min(1, (t + .02) / s.g.get("ABRE", .8), (s.dur - t) / s.g.get("FECHA", .9)))
         I = (1 - np.exp(-I * 1.25)) ** .82 * vg * liso(fim) + np.float32(s.g.get("FUNDO", (.006, .008, .014))) + sem("gr", int(t * 1000)).normal(0, .010, (H, W, 1)); im = (np.clip(I, 0, 1) * 255 + .5).astype(np.uint8)
         for a, z, tx, *o in s.g.get("LEGENDAS", []):
