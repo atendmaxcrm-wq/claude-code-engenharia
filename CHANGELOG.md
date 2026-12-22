@@ -6,6 +6,13 @@ Estúdio de vídeo.
 
 **Novo**
 - Skill `filme-no-ritmo`: filme de lançamento em motion em que a imagem obedece à música (fundo líquido, mascote, telas reais, palavra gigante no drop), em 16:9 e 9:16. Vem com motor, mapa da música, medidores de leitura e de casamento com o som, um filme-exemplo completo e `testar.sh`, que prova a máquina em 1 minuto.
+- Skill `corte-automatico`: tira silêncio, vício de fala, falsa largada, recado e tomada repetida de uma gravação, com legenda palavra por palavra, zoom e voz tratada. Ouve o resultado de novo e acusa palavra comida.
+- Skill `som-nos-cortes`: acha cortes, passagens, detalhes e o momento grande de um vídeo pronto e põe o efeito no instante certo.
+- Skill `clonar-edicao`: mede cortes, zoom, câmera e cor de uma referência e monta as gravações da pessoa no mesmo ritmo.
+- Skill `remix-de-audio`: remix em trap, dubstep, phonk, house ou lo-fi, com mapa de tempos para o filme.
+- Skill `filme-de-luz`: filme de pontos de luz (planeta, cidade, montanha, texto, logo, modelo 3D), sem placa de vídeo.
+- Skill `produto-3d`: comercial de produto em 3D no Blender portátil, por roteiro em JSON.
+- Todas têm `testar.sh`, que prova a skill na máquina em até 2 minutos.
 - Teto de CPU e memória para render com navegador (`motor/cap.sh`), que evita derrubar os serviços da VPS.
 
 ## 2.0.1 (17/12/2026)

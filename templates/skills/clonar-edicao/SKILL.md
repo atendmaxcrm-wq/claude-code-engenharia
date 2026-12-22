@@ -1,6 +1,6 @@
 ---
 name: clonar-edicao
-description: Edita as gravações da pessoa igual a um vídeo de referência: mede cada corte, duração, zoom, movimento de câmera, cor e batida da referência e monta os brutos dela no mesmo ritmo, com os cortes no mesmo quadro. Copia o ritmo e o tratamento, nunca as imagens nem a música. Use quando pedirem "edita igual a esse vídeo", "quero nesse estilo", "clona essa edição", "monta minha viagem como esse reels", mandando um vídeo pronto como referência e uma pasta de gravações. Para cortar erro de fala use /corte-automatico; para motion feito em código use /filme-no-ritmo.
+description: 'Edita as gravações da pessoa igual a um vídeo de referência: mede cada corte, duração, zoom, movimento de câmera, cor e batida da referência e monta os brutos dela no mesmo ritmo, com os cortes no mesmo quadro. Copia o ritmo e o tratamento, nunca as imagens nem a música. Use quando pedirem "edita igual a esse vídeo", "quero nesse estilo", "clona essa edição", "monta minha viagem como esse reels", mandando um vídeo pronto como referência e uma pasta de gravações. Para cortar erro de fala use /corte-automatico; para motion feito em código use /filme-no-ritmo.'
 ---
 
 # /clonar-edicao
@@ -14,7 +14,7 @@ $PY_SOM $S/clonar.py escolher pasta_dos_brutos # clone/montagem.md + folha-bruto
 $S/motor/cap.sh "$PY_SOM" $S/clonar.py montar --previa
 $PY_SOM $S/clonar.py conferir                  # corte a corte contra a referência
 ```
-Precisa de `ffmpeg`, `numpy`, `scipy`, `pillow` e `opencv-python-headless`.
+Precisa de `ffmpeg`, `numpy`, `scipy`, `pillow` e `opencv-python-headless<5`.
 
 ## Passos
 1. **Referência de 10 a 60 s.** Do Instagram ou YouTube, baixe só para medir. Leia `receita.md` e olhe `folha-ref.jpg`: que tipo de imagem é cada plano (aberto, detalhe, rosto, gente andando)? Escreva isso ao lado de cada um; é o que o programa não sabe.

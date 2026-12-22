@@ -12,4 +12,4 @@ F = dict(globo=L.globo(n=9000), arco=L.arco((-3, -38), (38, -9)), cidade=L.cidad
 for k, q in F.items(): assert np.isfinite(q.p).all() and np.isfinite(q.b).all() and len(q.p) > 500, k
 f = L.Filme("r.py"); a = f.desenha(.5, 480, 270); assert (a == f.desenha(.5, 480, 270)).all(), "quadro não é puro"; assert a.max() > 120 and f.desenha(1.8, 480, 270).max() > 120, "escuro demais"; print(len(F), "formas ok")
 P
-nice "$PY_SOM" "$S/luz.py" filme r.py v.mp4 --previa --formato 960x540 --musica m.wav | tail -1; ffprobe -v error -show_entries stream=codec_type -of csv=p=0 v.mp4 | tr '\n' ' '; echo "TESTE OK"
+nice "$PY_SOM" "$S/luz.py" filme r.py v.mp4 --previa --formato 960x540 --musica m.wav | tail -1; [ "$(ffprobe -v error -show_entries stream=codec_type -of csv=p=0 v.mp4 | tr '\n' ' ')" = "video audio " ] || { echo "faltou áudio no filme"; exit 1; }; echo "TESTE OK"

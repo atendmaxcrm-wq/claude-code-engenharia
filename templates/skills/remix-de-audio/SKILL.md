@@ -1,6 +1,6 @@
 ---
 name: remix-de-audio
-description: Faz remix de música, fala ou som solto no formato "edit audio" para vídeo, em trap, dubstep, phonk, house ou lo-fi: acha BPM, tom e refrão, acelera ou desacelera sem mudar a voz, tira a bateria e o grave originais, põe bateria e baixo novos no tom certo, monta subida, drop, respiro e segundo drop, e entrega o mapa de tempos para a /filme-no-ritmo. Use quando pedirem "faz um remix", "transforma em trap", "versão phonk dessa música", "remixa esse áudio", "deixa essa fala em cima de uma batida". Resultado é rascunho para testar ideia; para peça final, remix pronto de DJ ou bateria gravada.
+description: 'Faz remix de música, fala ou som solto no formato "edit audio" para vídeo, em trap, dubstep, phonk, house ou lo-fi: acha BPM, tom e refrão, acelera ou desacelera sem mudar a voz, tira a bateria e o grave originais, põe bateria e baixo novos no tom certo, monta subida, drop, respiro e segundo drop, e entrega o mapa de tempos para a /filme-no-ritmo. Use quando pedirem "faz um remix", "transforma em trap", "versão phonk dessa música", "remixa esse áudio", "deixa essa fala em cima de uma batida". Resultado é rascunho para testar ideia; para peça final, remix pronto de DJ ou bateria gravada.'
 ---
 
 # /remix-de-audio

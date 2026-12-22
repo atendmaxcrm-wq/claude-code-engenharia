@@ -39,9 +39,9 @@ async function main() {
     ['claude', cmd('claude'), 'o proprio Claude Code', 'npm i -g @anthropic-ai/claude-code'],
     ['git', cmd('git'), 'commit, create-pr', 'apt install git'],
     ['python3', cmd('python3'), 'scraping, video-motion, video-ia', 'apt install python3 python3-pip'],
-    ['ffmpeg', cmd('ffmpeg', ['-version']), 'video-motion, video-ia, site-elite-cinema', 'apt install ffmpeg'],
+    ['ffmpeg', cmd('ffmpeg', ['-version']), 'video-motion, video-ia, site-elite-cinema e o estúdio de vídeo', 'apt install ffmpeg'],
     ['playwright (python)', cmd('python3', ['-c', 'import playwright']), 'clonar-site, clonar-design, scraping, video-motion', 'pip install playwright && playwright install --with-deps chromium'],
-    ['numpy e scipy', cmd('python3', ['-c', 'import numpy, scipy']), 'som da video-motion', 'pip install numpy scipy'],
+    ['numpy e scipy', cmd('python3', ['-c', 'import numpy, scipy']), 'som da video-motion e o estúdio de vídeo', 'pip install numpy scipy'],
     ['yt-dlp', cmd('yt-dlp'), 'yt-search, replicar-operador-trade', 'pip install yt-dlp'],
   ];
   for (const [n, tem, usa, como] of lista) tem ? ok(n) : aviso(`${n} nao instalado (${usa}): ${como}`);

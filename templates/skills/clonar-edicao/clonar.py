@@ -62,11 +62,11 @@ def medir(f, saida="receita"):
 def escolher(pasta):
     R = le("receita.json"); A = sorted(x for x in glob.glob(pasta + "/**/*", recursive=True) if x.lower().endswith((".mp4", ".mov", ".mkv", ".webm", ".m4v"))); J = []
     if not A: sys.exit("nenhum vídeo em " + pasta)
-    cas = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    cas = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml") if hasattr(cv2, "CascadeClassifier") else None      # o OpenCV 5 tirou; sem ele, a escolha ignora rosto
     for f in A:                                            # janelas de meio segundo: nitidez, luz, movimento, rosto
         I = info(f); w, h = 320, max(2, int(I["h"] * 320 / I["w"]) // 2 * 2); q = quadros(f, w, h, fps=6)
         for i in range(0, max(1, len(q) - 2), 3):
-            g = cv2.cvtColor(q[i], cv2.COLOR_BGR2GRAY); J.append(dict(f=os.path.abspath(f), t=i / 6, dur=I["dur"], nit=float(cv2.Laplacian(g, cv2.CV_64F).var()), luz=float(g.mean()), mov=float(np.abs(np.diff(q[i:i + 4].astype(np.float32), axis=0)).mean()) if len(q) > i + 1 else 0., rosto=int(len(cas.detectMultiScale(g, 1.15, 5, minSize=(24, 24))) > 0), img=q[i]))
+            g = cv2.cvtColor(q[i], cv2.COLOR_BGR2GRAY); J.append(dict(f=os.path.abspath(f), t=i / 6, dur=I["dur"], nit=float(cv2.Laplacian(g, cv2.CV_64F).var()), luz=float(g.mean()), mov=float(np.abs(np.diff(q[i:i + 4].astype(np.float32), axis=0)).mean()) if len(q) > i + 1 else 0., rosto=int(cas is not None and len(cas.detectMultiScale(g, 1.15, 5, minSize=(24, 24))) > 0), img=q[i]))
     nit = np.array([j["nit"] for j in J]); mv = np.array([j["mov"] for j in J]); rk = lambda v: np.argsort(np.argsort(v)) / max(1, len(v) - 1); N, M = rk(nit), rk(mv); alvo = rk(np.array([p["movimento"] for p in R["planos"]])); uso, M2, vistos = [], [], {}
     for p, am in zip(R["planos"], alvo):
         me = (-1e9, None); d = p["seg"]
@@ -80,7 +80,7 @@ def escolher(pasta):
 def montar():
     R, M = le("receita.json"), le("montagem.json"); fps = R["fps"]; fo = arg("--formato"); W, H = map(int, fo.split("x")) if fo else (R["w"] // 2 * 2, R["h"] // 2 * 2); forca = float(arg("--cor", .6))
     if "--previa" in sys.argv: k = min(1, 640 / max(W, H)); W, H = int(W * k) // 2 * 2, int(H * k) // 2 * 2
-    mus = arg("--musica"); s = f"{D}/{'previa' if '--previa' in sys.argv else 'final'}.mp4"; p = subprocess.Popen([FF, "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", f"{fps:.6f}", "-i", "-"] + (["-ss", arg("--inicio", "0"), "-i", mus] if mus else []) + ["-map", "0:v"] + (["-map", "1:a", "-c:a", "aac", "-b:a", "224k", "-shortest", "-af", "loudnorm=I=-14:TP=-1.3,aresample=48000"] if mus else []) + ["-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", s], stdin=subprocess.PIPE)
+    mus = arg("--musica"); s = f"{D}/{'previa' if '--previa' in sys.argv else 'final'}.mp4"; p = subprocess.Popen([FF, "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", f"{fps:.6f}", "-i", "-"] + (["-ss", arg("--inicio", "0"), "-i", mus] if mus else []) + ["-map", "0:v"] + (["-map", "1:a", "-c:a", "aac", "-b:a", "224k", "-shortest", "-af", "aformat=channel_layouts=stereo,loudnorm=I=-14:TP=-1.3,aresample=48000"] if mus else []) + ["-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", s], stdin=subprocess.PIPE)
     for m, pl in zip(M, R["planos"]):
         I = info(m["arquivo"]); k = max(W / I["w"], H / I["h"]) * 1.0; zmax = max(1, m["zoom"], 1 / m["zoom"]); folga = 1 + 2 * max(abs(m["dx"]), abs(m["dy"])); w, h = int(I["w"] * k + 1) // 2 * 2, int(I["h"] * k + 1) // 2 * 2; n = m["quadros"]; c = subprocess.Popen([FF, "-nostdin", "-v", "error", "-ss", f"{m['de']:.4f}", "-i", m["arquivo"], "-an", "-vf", f"fps={fps:.6f},scale={w}:{h}:flags=lanczos", "-frames:v", str(n), "-pix_fmt", "bgr24", "-f", "rawvideo", "-"], stdout=subprocess.PIPE); T = None; q = None
         for i in range(n):
@@ -95,7 +95,7 @@ def montar():
                 o = (np.clip(cv2.cvtColor(((L - T[0]) * T[1] + T[0] + T[2]).astype(np.float32), cv2.COLOR_Lab2BGR), 0, 1) * 255 + .5).astype(np.uint8)
             p.stdin.write(o.tobytes())
         c.stdout.close(); c.wait()
-    p.stdin.close(); p.wait(); print(f"{s}: {len(M)} planos, {sum(m['quadros'] for m in M) / fps:.1f} s em {W}x{H}")
+    p.stdin.close(); p.wait() and sys.exit("o ffmpeg parou com erro"); print(f"{s}: {len(M)} planos, {sum(m['quadros'] for m in M) / fps:.1f} s em {W}x{H}")
 def conferir():
     R = le("receita.json"); s = f"{D}/final.mp4" if os.path.exists(f"{D}/final.mp4") else f"{D}/previa.mp4"; N = medir(s, "resultado"); a, b = [p["quadro"] for p in R["planos"]], [p["quadro"] for p in N["planos"]]; perto = [min((abs(x - y) for y in b), default=99) for x in a]; ex = sum(v == 0 for v in perto); print(f"cortes no mesmo quadro: {ex} de {len(a)}" + (f"  (fora: {[x for x, v in zip(a, perto) if v]})" if ex < len(a) else ""))
     d = lambda P: np.array([p["cor"]["media"] for p in P]); M = min(len(R["planos"]), len(N["planos"])); print(f"distância de cor média para a referência: {np.linalg.norm(d(R['planos'])[:M] - d(N['planos'])[:M], axis=1).mean():.1f}") if len(a) == len(b) else print("número de planos diferente: um corte entre imagens parecidas pode não aparecer na medida; confira a olho"); return ex, len(a)

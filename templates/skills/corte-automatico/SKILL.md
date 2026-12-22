@@ -1,6 +1,6 @@
 ---
 name: corte-automatico
-description: Corta sozinho a gravação de alguém falando: tira silêncio, "é...", gaguejo, falsa largada, recado ("corta, de novo") e tomada repetida, e entrega com legenda palavra por palavra, zoom nas trocas de frase e voz tratada a -14 LUFS, em 9:16, 16:9, 1:1 ou no formato original. Use quando pedirem "corta os erros desse vídeo", "tira os silêncios", "edita essa gravação", "deixa só a parte boa", "põe legenda". A pessoa manda só o vídeo bruto. Para copiar o ritmo de um vídeo de referência use /clonar-edicao; para pôr efeitos sonoros use /som-nos-cortes.
+description: 'Corta sozinho a gravação de alguém falando: tira silêncio, "é...", gaguejo, falsa largada, recado ("corta, de novo") e tomada repetida, e entrega com legenda palavra por palavra, zoom nas trocas de frase e voz tratada a -14 LUFS, em 9:16, 16:9, 1:1 ou no formato original. Use quando pedirem "corta os erros desse vídeo", "tira os silêncios", "edita essa gravação", "deixa só a parte boa", "põe legenda". A pessoa manda só o vídeo bruto. Para copiar o ritmo de um vídeo de referência use /clonar-edicao; para pôr efeitos sonoros use /som-nos-cortes.'
 ---
 
 # /corte-automatico
@@ -11,7 +11,7 @@ description: Corta sozinho a gravação de alguém falando: tira silêncio, "é.
 S=.claude/skills/corte-automatico; bash $S/testar.sh       # prova a máquina em 30 s
 . $S/motor/amb.sh; export FF                               # acha python e ffmpeg
 ```
-Precisa de `ffmpeg`, `numpy`, `scipy` e um transcritor com a interface do `whisper-cli` (whisper.cpp com `WHISPER_MODEL`, ou outro programa em `TRANSCRITOR`). `opencv` é opcional: com ele o enquadramento segue o rosto.
+Precisa de `ffmpeg`, `numpy`, `scipy` e um transcritor com a interface do `whisper-cli` (whisper.cpp com `WHISPER_MODEL`, ou outro programa em `TRANSCRITOR`). `opencv-python-headless<5` é opcional: com ele o enquadramento segue o rosto.
 
 ## Passos (dentro da pasta do vídeo; o bruto nunca é alterado)
 

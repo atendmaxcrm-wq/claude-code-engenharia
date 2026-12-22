@@ -77,6 +77,7 @@ def edl():
 def rosto(f, tempos):
     try: import cv2
     except ImportError: return None
+    if not hasattr(cv2, "CascadeClassifier"): print("aviso: este OpenCV não traz detector de rosto (use opencv-python-headless<5); enquadro pelo centro"); return None
     c = cv2.VideoCapture(f); h = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml"); r = []
     for t in tempos:
         c.set(cv2.CAP_PROP_POS_MSEC, t * 1000); ok, q = c.read()
@@ -107,7 +108,7 @@ def montar():
     r = rod([FF, "-nostdin", "-v", "error", "-y", "-i", f, "-filter_complex_script", f"{D}/filtro.txt", "-map", v, "-map", "[am]", "-c:v", "libx264", "-preset", "veryfast" if pq else "medium", "-crf", "24" if pq else "18", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", "-f", "matroska", cru], text=True)
     if r.returncode: sys.exit(r.stderr[-1200:])
     m = rod([FF, "-nostdin", "-hide_banner", "-i", cru, "-vn", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], text=True).stderr; q = json.loads(m[m.rindex("{"):m.rindex("}") + 1])
-    rod([FF, "-nostdin", "-v", "error", "-y", "-i", cru, "-c:v", "copy", "-af", f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={q['input_i']}:measured_TP={q['input_tp']}:measured_LRA={q['input_lra']}:measured_thresh={q['input_thresh']}:offset={q['target_offset']}:linear=true,aresample=48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", saida]); os.remove(cru); print(f"{saida}: {B['duracao']:.1f} s viraram {t0:.1f} s em {n} trechos")
+    r = rod([FF, "-nostdin", "-v", "error", "-y", "-i", cru, "-c:v", "copy", "-af", f"volume={-14 - float(q['input_i']):.2f}dB,alimiter=limit=0.84:level=false:attack=3:release=80", "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", saida], text=True); r.returncode and sys.exit(r.stderr[-800:]); os.remove(cru); print(f"{saida}: {B['duracao']:.1f} s viraram {t0:.1f} s em {n} trechos")
 def legenda(Q, W, H):
     """3 ou 4 palavras por vez; a que está sendo dita acende na cor da marca"""
     cor = arg("--cor", "FFD400"); bgr = "&H00" + cor[4:6] + cor[2:4] + cor[0:2]; tam = int(min(W * .092, H * .066)); y = int(H * float(arg("--altura", .17 if H > W else .09))); G = []      # altura: baixa o bastante para não cobrir a boca

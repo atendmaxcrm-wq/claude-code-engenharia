@@ -1,6 +1,6 @@
 ---
 name: som-nos-cortes
-description: Põe efeito sonoro num vídeo pronto, no instante e na duração certa de cada coisa que acontece: acha sozinho os cortes, as passagens com movimento, os detalhes que aparecem e o momento grande, escolhe o som, anda com ele para o lado do movimento, abre um respiro antes do golpe e mixa com o áudio ou a música que já existe a -14 LUFS. Use quando pedirem "põe som nesse vídeo", "agora bota os efeitos", "sound design", "esse motion está mudo", "whoosh nas transições". Para um filme novo em que a imagem nasce da música use /filme-no-ritmo.
+description: 'Põe efeito sonoro num vídeo pronto, no instante e na duração certa de cada coisa que acontece: acha sozinho os cortes, as passagens com movimento, os detalhes que aparecem e o momento grande, escolhe o som, anda com ele para o lado do movimento, abre um respiro antes do golpe e mixa com o áudio ou a música que já existe a -14 LUFS. Use quando pedirem "põe som nesse vídeo", "agora bota os efeitos", "sound design", "esse motion está mudo", "whoosh nas transições". Para um filme novo em que a imagem nasce da música use /filme-no-ritmo.'
 ---
 
 # /som-nos-cortes
