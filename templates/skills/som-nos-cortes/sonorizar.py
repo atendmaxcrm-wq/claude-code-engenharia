@@ -63,7 +63,7 @@ def montar(f):
     def put(x, t, g, lado=0., pico=False):
         i = int(t * SR) - (int(np.abs(x).max(1).argmax()) if pico else 0); x = x[max(0, -i):]; i = max(0, i); x = x[:len(y) - i]; y[i:i + len(x)] += x * g * np.array([np.sqrt((1 - lado * .7) / 2), np.sqrt((1 + lado * .7) / 2)], np.float32) * 1.414
     def ar(e, g):                                          # ar com a duração do movimento, o pico no pico e andando para o lado certo
-        d = max(.24, (e["z"] - e["a"]) * 1.3); a = min(e["a"], e["t"] - .10); n = int(d * SR); p = np.clip((e["t"] - a) / d, .25, .8); u = np.linspace(0, 1, n); env = np.where(u < p, (u / p) ** 2.2, ((1 - u) / (1 - p)) ** 1.7)[:, None]; v = r.standard_normal((n, 2)).astype(np.float32); w = min(1.6, .6 + e["forca"] / 30)
+        d = max(.24, (e["z"] - e["a"]) * 1.3); a = min(e["a"], e["t"] - .10); n = int(d * SR); p = np.clip((e["t"] - a) / d, .06, .8); u = np.linspace(0, 1, n); env = np.where(u < p, (u / p) ** 2.2, ((1 - u) / (1 - p)) ** 1.7)[:, None]; v = r.standard_normal((n, 2)).astype(np.float32); w = min(1.6, .6 + e["forca"] / 30)
         x = (filt(v, "bandpass", [220, 900]) * (1 - env) + filt(v, "bandpass", [700, min(9000, 3200 * w)]) * env * .75) * env; x /= np.abs(x).max(); l = np.linspace(-e["lado"], e["lado"], n); x[:, 0] *= np.sqrt(np.clip(1 - l, 0, 2)); x[:, 1] *= np.sqrt(np.clip(1 + l, 0, 2)); put(x.astype(np.float32), a, g * .5)
     for k, e in enumerate(V):
         g, t = e["ganho"], e["t"]
