@@ -184,9 +184,17 @@ if os.environ.get("USA_GPU", "1") == "1":
         except Exception: g = []
         if g: [setattr(d, "use", d.type == tipo) for d in pr.devices]; cy.device = "GPU"; print("placa de video:", tipo, [d.name for d in g]); break
 if os.environ.get("NUCLEOS"): cena.render.threads_mode = "FIXED"; cena.render.threads = int(os.environ["NUCLEOS"])
+def troca(a, b):                                           # no Windows o antivírus segura o arquivo novo por um instante: tenta de novo em vez de parar o render
+    import time
+    for i in range(40):
+        try: return os.replace(a, b)
+        except PermissionError: time.sleep(.25)
+    os.replace(a, b)
+
+
 cena.render.image_settings.file_format = "PNG"; os.makedirs(SAIDA, exist_ok=True); L = [int(x) for x in MODO.split(",")] if "-" not in MODO else list(range(*[int(x) + i for i, x in enumerate(MODO.split("-"))])); print("TOTAL DE QUADROS", TOTAL)
 for f in L:
     arq = os.path.join(SAIDA, f"q{f:05d}.png")
     if f >= TOTAL or os.path.exists(arq): continue
-    cena.frame_set(f); ant = max([m.frame for m in cena.timeline_markers if m.frame <= f] or [0]); cena.render.use_motion_blur = "-" in MODO and f not in (ant, ant - 1) and not any(m.frame == f + 1 for m in cena.timeline_markers); cena.render.filepath = arq + ".tmp.png"; bpy.ops.render.render(write_still=True); os.replace(arq + ".tmp.png", arq); print("QUADRO", f, flush=True)
+    cena.frame_set(f); ant = max([m.frame for m in cena.timeline_markers if m.frame <= f] or [0]); cena.render.use_motion_blur = "-" in MODO and f not in (ant, ant - 1) and not any(m.frame == f + 1 for m in cena.timeline_markers); cena.render.filepath = arq + ".tmp.png"; bpy.ops.render.render(write_still=True); troca(arq + ".tmp.png", arq); print("QUADRO", f, flush=True)
 if "--salvar" in A: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SAIDA, "cena.blend"))
