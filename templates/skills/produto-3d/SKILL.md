@@ -41,6 +41,18 @@ python3 $S/produto.py filme   meu-produto/roteiro.json final.mp4 --musica faixa.
 5. **Compor barato:** `quadros` com `--escala .3 --amostras 20` até cada plano ficar bom parado. Só então `render`.
 6. **Som:** a música com `--musica`; para impacto e ar nos cortes, passe o vídeo pronto na `/som-nos-cortes`.
 
+## Filme com ação (o padrão para comercial)
+Só câmera girando foi reprovado: "achei simples, com pouco movimento". Para comercial, parta de `exemplo/acao/` (14 s a 138 BPM: `roteiro.json` aponta para `coreografia.py`) e reescreva a função `estado(t)`, em que `t` é a batida da música. Ela já traz:
+- produto que cai e bate na batida pesada, com água que salta e paira em câmera lenta;
+- anel de luz que transforma um produto no outro (`corte`), peças que abrem girando, luz que corre pelo metal (`varre`), luz que pulsa na batida (`soco`), produtos que entram voando;
+- câmera que nunca para, com curva `pico` ou `suave` e uma deriva somada.
+
+`total` no `roteiro.json` é o número de quadros (batidas x 60 / BPM x fps, arredondado).
+
+Antes do render grande, confira **em movimento**: um quadro a cada três em `--escala .2 --amostras 6`, numa folha. Foto parada não mostra quadro preto, produto cortado nem cena parada; os três já aconteceram. Marcador de corte é o primeiro quadro da cena nova (arredonde para cima), e valor de material anima com interpolação constante, senão o corte desliza de uma cena para outra.
+
+Nome no rótulo da lata: até uns 80 graus em volta. Com 130 ele sai cortado na lateral.
+
 ## Confira em cada quadro
 Rótulo legível e sem corte na lateral · quina com fio de luz · nada estourado de branco · chão refletindo só o produto · vidro com cor de líquido, não preto · mesma cor da embalagem de verdade (compare com a foto).
 

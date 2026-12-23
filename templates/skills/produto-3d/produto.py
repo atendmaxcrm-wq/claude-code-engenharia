@@ -19,7 +19,7 @@ def roda(rot, saida, modo, esc, am):
     if p.wait() or any("Error" in x or "Traceback" in x for x in fim): print("\n".join(fim)); sys.exit("o Blender parou com erro")
 def main():
     if len(sys.argv) < 3: return print(__doc__)
-    c, rot = sys.argv[1], os.path.abspath(sys.argv[2]); R = json.load(open(rot, encoding="utf-8")); fps = R.get("fps", 24); D = [round(p.get("dura", 3) * fps) for p in R["planos"]]; T = sum(D); base = os.path.splitext(rot)[0]; P = base + "-quadros"
+    c, rot = sys.argv[1], os.path.abspath(sys.argv[2]); R = json.load(open(rot, encoding="utf-8")); fps = R.get("fps", 24); D = [round(p.get("dura", 3) * fps) for p in R["planos"]] if R.get("planos") else [R["total"] // 8 + (i < R["total"] % 8) for i in range(8)]; T = sum(D); base = os.path.splitext(rot)[0]; P = base + "-quadros"
     if c in ("quadros", "folha"):
         Q = [sum(D[:i]) + d // 2 for i, d in enumerate(D)] if c == "folha" else [int(x) for x in sys.argv[3:] if x.isdigit() and sys.argv[sys.argv.index(x) - 1][:2] != "--"]; s = arg("--saida", base + "-prova"); os.makedirs(s, exist_ok=True); [os.remove(f"{s}/q{q:05d}.png") for q in Q if os.path.exists(f"{s}/q{q:05d}.png")]; roda(rot, s, ",".join(map(str, Q)), float(arg("--escala", .35 if c == "quadros" else .25)), int(arg("--amostras", 24)))
         if c == "folha": col = min(4, len(Q)); subprocess.run([FF, "-nostdin", "-v", "error", "-y"] + sum([["-i", f"{s}/q{q:05d}.png"] for q in Q], []) + ["-filter_complex", "".join(f"[{i}]setpts=PTS-STARTPTS+{i}/TB[a{i}];" for i in range(len(Q))) + "".join(f"[a{i}]" for i in range(len(Q))) + f"concat=n={len(Q)}:v=1:a=0,tile={col}x{-(-len(Q) // col)}:padding=6:color=0x303030", "-frames:v", "1", "-q:v", "2", sys.argv[3]], check=True); print(sys.argv[3])
