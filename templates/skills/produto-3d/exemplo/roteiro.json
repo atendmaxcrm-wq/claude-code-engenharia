@@ -1,0 +1,18 @@
+{
+ "formato": [1920, 1080],
+ "fps": 24,
+ "amostras": 96,
+ "estudio": "preto",
+ "produtos": [
+  {"tipo": "lata", "nome": "lata", "altura": 1.0, "cor": "#1230B8", "rotulo": "rotulo-lata.png", "gotas": 420},
+  {"tipo": "frasco", "nome": "frasco", "altura": 0.95, "cor": "#C98A4B", "cor2": "#D9C7A0", "rotulo": "rotulo-frasco.png", "lugar": [0.95, 0.35, 0]},
+  {"tipo": "pote", "nome": "pote", "altura": 0.5, "cor": "#0E1116", "cor2": "#B9BDC6", "lugar": [-0.95, 0.3, 0]}
+ ],
+ "planos": [
+  {"produto": 0, "dura": 2.5, "quadro": 1.35, "de": -38, "ate": -8, "altura": 0.55, "aproxima": 0.92, "lente": 100},
+  {"produto": 0, "dura": 2.0, "quadro": 0.42, "alvo": [0, 0, 0.8], "de": 12, "ate": 30, "altura": 1.05, "lente": 120, "abertura": 5.6},
+  {"produto": 1, "dura": 2.5, "quadro": 1.4, "de": -25, "ate": 15, "altura": 0.6, "lente": 95},
+  {"produto": 1, "dura": 3.0, "quadro": 2.5, "de": 20, "ate": -20, "altura": 0.8, "explode": 0.22, "lente": 85},
+  {"produto": 0, "dura": 3.5, "quadro": 2.1, "alvo": [0.05, 0, 0.45], "de": -14, "ate": 6, "altura": 0.95, "aproxima": 0.94, "lente": 70, "junto": [1, 2], "luz_larga": 1.35}
+ ]
+}

@@ -59,7 +59,7 @@ Diz o que funciona, o que falhou e quais ferramentas faltam para skills específ
 
 | Parte | O que faz |
 |---|---|
-| **Skills** (60) | Lista completa em [docs/SKILLS.md](docs/SKILLS.md) |
+| **Skills** (67) | Lista completa em [docs/SKILLS.md](docs/SKILLS.md) |
 | **Hooks** | `block-destructive` barra `rm -rf`, push forçado, `DROP TABLE` e afins; `contextual-memory` busca memórias a cada mensagem; `reinject-memory` devolve o contexto depois de `/compact` e `/clear`; `safari-guard` avisa de código que quebra no Safari |
 | **Regras** | Classificam o pedido (bug, feature, melhoria, tarefa grande) e definem o processo de cada um |
 | **Agentes** | `dev`, `reviewer`, `investigador`, `arquiteto` |
